@@ -730,6 +730,7 @@ function gvizJsonp(id,opt){
           return fin(reject,new Error(/access|권한|denied/i.test(m)?"시트 권한이 없어요. 공유를 「링크가 있는 모든 사용자 – 뷰어」로 바꿔 주세요.":"시트를 읽지 못했어요. "+m));
         }
         const grid=[];
+        if(opt.hdr1) grid.push((resp.table.cols||[]).map(c=>String(c&&c.label||"")));
         (resp.table.rows||[]).forEach(r=>grid.push((r.c||[]).map(c=>{
           if(!c||c.v==null&&c.f==null)return "";
           const dm=String(c.v).match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+))?/);
@@ -740,8 +741,9 @@ function gvizJsonp(id,opt){
         fin(resolve,Object.assign(grid,{sig:resp.sig||""}));
       }catch(e){fin(reject,e);}
     };
-    let q="tqx=out:json;responseHandler:"+cb+"&headers=0&_t="+Date.now();
+    let q="tqx=out:json;responseHandler:"+cb+"&headers="+(opt.hdr1?1:0)+"&_t="+Date.now();
     if(opt.sheet!=null) q+="&sheet="+encodeURIComponent(opt.sheet);
+    if(opt.range) q+="&range="+encodeURIComponent(opt.range);
     if(opt.gid!=null) q+="&gid="+opt.gid;
     s.src="https://docs.google.com/spreadsheets/d/"+id+"/gviz/tq?"+q;
     s.onerror=()=>fin(reject,new Error("구글에 연결하지 못했어요. 회사 보안망이나 구글 요청 제한으로 잠깐 막혔을 수 있어요."));
@@ -756,7 +758,8 @@ async function getGridOnce(id,opt){
   let u="https://docs.google.com/spreadsheets/d/"+id+"/gviz/tq?tqx=out:csv";
   if(opt.sheet!=null) u+="&sheet="+encodeURIComponent(opt.sheet);
   if(opt.gid!=null) u+="&gid="+opt.gid;
-  if(opt.h0) u+="&headers=0";
+  if(opt.range) u+="&range="+encodeURIComponent(opt.range);
+  if(opt.hdr1) u+="&headers=1"; else if(opt.h0) u+="&headers=0";
   const csv=async()=>{const g=parseCSV(await fetchText(u));readWay="csv";return g;};
   const jp=async()=>{const g=await gvizJsonp(id,opt);readWay="jsonp";return g;};
   const [a,b]=readWay==="jsonp"?[jp,csv]:[csv,jp];
@@ -1285,26 +1288,25 @@ function parseItems(grid){
     items.push({rg,crop,vr,year:yearOf(g[cY],""),prev:cB>=0?(numv(g[cB])||0):0,note:cN>=0?String(g[cN]||"").trim():""});}
   return {items,base};
 }
-function parseLog(grid){
+function parseLog(grid,rowOff){ rowOff=rowOff||1;
   const f=findHead(grid,["날짜","구분","수량"]); if(!f) throw new Error("「"+LOG_TABS.log+"」 탭에서 머리글 줄을 찾지 못했어요.");
   const {hi,at}=f, c={d:at("날짜"),rg:at("센터"),k:at("구분"),cr:at("작물"),v:at("품종"),y:at("생산년도"),q:at("수량"),n:at("비고"),w:at("입력자")};
   const recs=[];
   for(let r=hi+1;r<grid.length;r++){const g=grid[r]||[];
     const kind=String(g[c.k]||"").trim(); if(!/^(입고|출고|조정)$/.test(kind)) continue;   // 「예시」 줄 등은 빼요
     const date=parseDate(g[c.d]), qty=numv(g[c.q]); if(!date||qty==null) continue;
-    recs.push({row:r+1,date,rg:ctrOf(g[c.rg]),kind,crop:String(g[c.cr]||"").trim(),vr:String(g[c.v]||"").trim(),year:yearOf(g[c.y],""),qty,
+    recs.push({row:r+rowOff,date,rg:ctrOf(g[c.rg]),kind,crop:String(g[c.cr]||"").trim(),vr:String(g[c.v]||"").trim(),year:yearOf(g[c.y],""),qty,
       note:c.n>=0?String(g[c.n]||"").trim():"",who:c.w>=0?String(g[c.w]||"").trim():""});}
   return recs;
 }
 async function loadLogData(){
   const id=idOf(urlOf("호남"))||idOf(urlOf("영남")); if(!id) throw new Error("구글시트 주소가 없어요.");
-  const fb=await getFallbackFp(id,true);
-  const gi=await getGrid(id,{sheet:LOG_TABS.item,h0:true});
-  if(fb&&gridFp(gi)===fb) return null;                       // 품목목록 탭이 없으면 예전 방식
-  let it; try{it=parseItems(gi);}catch(e){return null;}
-  const gl=await getGrid(id,{sheet:LOG_TABS.log,h0:true});
-  if(fb&&gridFp(gl)===fb) throw new Error("「"+LOG_TABS.log+"」 탭을 찾지 못했어요.");
-  return {items:it.items,base:it.base,recs:parseLog(gl)};
+  // 머리글(4행)은 이름표로 받아요: 구글이 칸 종류(숫자·날짜)가 다른 머리글 글자를 지우는 걸 막아요
+  const gi=await getGrid(id,{sheet:LOG_TABS.item,range:"A4:F504",hdr1:true});
+  let it; try{it=parseItems(gi);}catch(e){return null;}          // 품목목록 탭이 없으면 예전 방식
+  try{const gb=await getGrid(id,{sheet:LOG_TABS.item,range:"A2:B2",h0:true});const d=parseDate((gb[0]||[])[1]);if(d)it.base=d;}catch(e){}
+  const gl=await getGrid(id,{sheet:LOG_TABS.log,range:"A4:L5004",hdr1:true});
+  return {items:it.items,base:it.base,recs:parseLog(gl,4)};
 }
 function buildMonth(data,region,ym){
   const y=+ym.slice(0,4),m=+ym.slice(5,7),nd=new Date(y,m,0).getDate();
