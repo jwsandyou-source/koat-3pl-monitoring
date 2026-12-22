@@ -539,7 +539,7 @@ body.viewer #btnUsers,body.viewer #btnSettings,body.viewer .gear,body.viewer #bt
     <div class="mh"><h2 id="mSetT">⚙ 현황판 설정</h2><button id="sX">✕ 닫기</button></div>
     <div class="mb">
       <div class="guide">
-        구글 스프레드시트 오른쪽 위 <b>공유</b> → 일반 액세스를 <b>「링크가 있는 모든 사용자 – 뷰어」</b>로 두어야 이 현황판이 시트를 읽을 수 있어요. 읽기만 하고 시트는 고치지 않아요.<br>
+        현황판은 로그인한 사람에게만 앱스크립트 서버를 거쳐 시트를 보여 줘요. 그래서 구글시트 공유는 <b>「제한됨」</b>으로 두면 돼요.<br>
         <b>차량번호</b> 칸이 채워진 줄을 <b>배차 완료</b>로 셉니다.
       </div>
       <h4>시트 열 (호남·영남 공통)</h4>
@@ -551,7 +551,7 @@ body.viewer #btnUsers,body.viewer #btnSettings,body.viewer .gear,body.viewer #bt
       </div>
       <div class="f"><div class="hint">열 이름 대신 <b>C</b>, <b>L</b>처럼 열 문자를 적어도 돼요. 배차 확인 열 옆의 성명·전화번호 칸은 자동으로 같이 보여줘요.</div></div>
       <h4>새로고침</h4>
-      <div class="f" style="display:flex;align-items:center;gap:10px"><input type="number" id="sInt" min="5" max="600" style="width:100px"> <span style="color:var(--mute)">초마다 자동으로 다시 읽어요 (기본 9초)</span></div>
+      <div class="f" style="display:flex;align-items:center;gap:10px"><input type="number" id="sInt" min="20" max="600" style="width:100px"> <span style="color:var(--mute)">초마다 자동으로 다시 읽어요 (기본 30초 · 최소 20초)</span></div>
       <div class="acts">
         <button class="btn gray" id="sReset">기본값으로 되돌리기</button>
         <span><button class="btn" id="sCancel">취소</button><button class="btn fill" id="sSave">저장하고 다시 읽기</button></span>
@@ -630,7 +630,7 @@ body.viewer #btnUsers,body.viewer #btnSettings,body.viewer .gear,body.viewer #bt
     <div class="mb">
       <div class="guide">
         이 센터의 구글 스프레드시트 주소와 탭 이름을 고쳐요. 두 센터가 같은 시트를 쓰면 같은 주소를 넣으면 돼요.<br>
-        시트 오른쪽 위 <b>공유</b> → 일반 액세스를 <b>「링크가 있는 모든 사용자 – 뷰어」</b>로 두어야 읽을 수 있어요.
+        시트는 앱스크립트 서버가 읽어요. 서버가 붙어 있는 구글시트와 같은 주소여야 해요.
       </div>
       <div id="gRows"></div>
       <div class="acts">
@@ -669,13 +669,14 @@ const wd=d=>WD[new Date(d+"T00:00:00").getDay()];
 
 /* ---------- 저장 ---------- */
 const STOCK_DEF=()=>({호남:{tab:"재고(호남)",rule:""},영남:{tab:"재고(영남)",rule:""}});
-function defaults(){return {stock:STOCK_DEF(),urls:{호남:NJ_URL,영남:NJ_URL},interval:9,v2:true,dateCol:"상차 일시",driverCols:"차량번호",extraCols:"상차지 주소,도착지 주소",range:"today",cats:CATS.map(c=>({id:c.id,tab:c.tab,rule:""}))};}
+function defaults(){return {stock:STOCK_DEF(),urls:{호남:NJ_URL,영남:NJ_URL},interval:30,v2:true,v3:true,dateCol:"상차 일시",driverCols:"차량번호",extraCols:"상차지 주소,도착지 주소",range:"today",cats:CATS.map(c=>({id:c.id,tab:c.tab,rule:""}))};}
 function load(){
   try{const s=JSON.parse(localStorage.getItem(LS)||"null");
     if(s&&Array.isArray(s.cats)){
       if(!s.urls) s.urls={호남:s.url||NJ_URL,영남:s.url||NJ_URL}; // 예전엔 주소가 하나였어요
       delete s.url;
       if(!s.v2){s.interval=9;s.v2=true;}                    // 실시간 동기화 9초로
+      if(!s.v3){s.interval=Math.max(+s.interval||30,30);s.v3=true;}  // 서버를 거쳐 읽으니 30초마다
       const o=Object.assign(defaults(),s);const sd=STOCK_DEF();o.stock={호남:Object.assign(sd.호남,(s.stock||{}).호남||{}),영남:Object.assign(sd.영남,(s.stock||{}).영남||{})};o.cats=CATS.map(c=>Object.assign({id:c.id,tab:c.tab,rule:""},s.cats.find(x=>x.id===c.id)||{}));return o;}
   }catch(e){}
   return defaults();
@@ -815,6 +816,7 @@ function fillTab(rule,ym){const y=ym.slice(0,4),m=+ym.slice(5,7);return rule.rep
 function ruleOf(c){return (c.rule||"").trim()||njRule((c.tab||"").trim());}
 function tabNames(c,ym){
   const hit=tabCache[c.id+"|"+ym]; if(hit) return [hit];
+  if(viaApi()) return [...new Set(ruleOf(c).split("|").map(x=>x.trim()).filter(Boolean).map(r=>fillTab(r,ym)))];   // 서버가 앞뒤 빈칸을 알아서 맞춰요
   const out=[];
   ruleOf(c).split("|").map(x=>x.trim()).filter(Boolean).forEach(r=>{const n=fillTab(r,ym);out.push(n," "+n,n+" ");});
   return [...new Set(out)];
@@ -860,7 +862,14 @@ function gvizJsonp(id,opt){
    잘 되는 방식을 기억해 요청 수를 줄이고, 막히면 잠깐 쉬었다가 한 번 더 시도해요 */
 let readWay=null; // "csv" 또는 "jsonp": 한 번 성공한 방식부터 써요
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* 로그인한 뒤에는 시트를 앱스크립트 서버를 거쳐 읽어요 (시트 공유를 「제한됨」으로 둘 수 있어요) */
+const viaApi=()=>!!(ME&&apiUrl());
+async function apiGrid(id,opt){
+  try{const j=await callApi("grid",{id,sheet:opt.sheet,range:opt.range||""});readWay="api";return Object.assign(j.grid||[],{sig:""});}
+  catch(e){if(e.data&&e.data.missing)e.missing=true;throw e;}
+}
 async function getGridOnce(id,opt){
+  if(viaApi()) return apiGrid(id,opt);
   let u="https://docs.google.com/spreadsheets/d/"+id+"/gviz/tq?tqx=out:csv";
   if(opt.sheet!=null) u+="&sheet="+encodeURIComponent(opt.sheet);
   if(opt.gid!=null) u+="&gid="+opt.gid;
@@ -875,7 +884,7 @@ async function getGridOnce(id,opt){
 async function getGrid(id,opt){
   try{ return await getGridOnce(id,opt); }
   catch(e){
-    if(/권한|공유 설정/.test(e.message)) throw e;
+    if(e.missing||/권한|공유 설정|로그인/.test(e.message)) throw e;
     await sleep(2500+Math.random()*2500);
     return await getGridOnce(id,opt);
   }
@@ -884,6 +893,7 @@ async function getGrid(id,opt){
 function gridFp(g){return g.sig?("s"+g.sig):("h"+JSON.stringify(g).length+":"+JSON.stringify(g).slice(0,400));}
 const fallbackFp={};
 function getFallbackFp(id,h0){
+  if(viaApi()) return Promise.resolve(null);   // 서버는 없는 탭을 「없다」고 알려 줘요
   const key=id+(h0?"|h0":"");
   const c=fallbackFp[key];
   if(c&&Date.now()-c.t<(c.okFp?600000:20000)) return c.p; // 잘 읽힌 값은 10분 동안 다시 묻지 않아요
@@ -1293,7 +1303,7 @@ $("sSave").onclick=()=>{
   state.dateCol=$("sDate").value.trim()||"상차 일시";
   state.driverCols=$("sDrv").value.trim()||"차량번호";
   state.extraCols=$("sExtra").value.trim();
-  state.interval=Math.max(5,Math.min(600,+$("sInt").value||9));
+  state.interval=Math.max(20,Math.min(600,+$("sInt").value||30));
   save();closeSet();
   Object.keys(tabCache).forEach(k=>delete tabCache[k]);Object.keys(fallbackFp).forEach(k=>delete fallbackFp[k]);
   if(demo){demo=false;}
@@ -1749,7 +1759,7 @@ async function callApi(action,body){
   try{res=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action,token:ME&&ME.token||""},body))});}
   catch(e){throw new Error("입력 서버에 연결하지 못했어요. 인터넷 연결이나 서버 주소를 확인해 주세요.");}
   let j; try{j=await res.json();}catch(e){throw new Error("입력 서버의 답을 읽지 못했어요. 웹 앱 배포의 액세스가 「모든 사용자」인지 확인해 주세요.");}
-  if(!j.ok){const er=new Error(j.error||"저장하지 못했어요.");if(j.relogin&&action!=="login"){closeIn();logout("로그인이 끝났어요. 다시 로그인해 주세요.");}throw er;}
+  if(!j.ok){const er=new Error(j.error||"저장하지 못했어요.");er.data=j;if(j.relogin&&action!=="login"){closeIn();logout("로그인이 끝났어요. 다시 로그인해 주세요.");}throw er;}
   return j;
 }
 function afterSave(date,msg,rows){
