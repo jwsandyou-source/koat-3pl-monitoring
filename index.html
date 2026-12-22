@@ -331,9 +331,12 @@ details.veh summary{cursor:pointer;color:var(--sea2);font-size:12.5px;user-selec
 .utbl td.ac button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:7px;padding:3px 9px;cursor:pointer;margin-left:4px}
 .utbl td.ac button:hover{color:var(--ink);border-color:var(--sea2)}
 .utbl td.ac button.sure{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
-.utbl tr.me td{background:color-mix(in srgb,#43a9a0 10%,transparent)}
-.rb{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;background:var(--panel);color:var(--mute)}
-.rb.adm{background:color-mix(in srgb,#43a9a0 20%,transparent);color:#2c8f86}
+.utbl tr.umine td{background:color-mix(in srgb,#43a9a0 12%,transparent)}
+.utbl tr.uedit td{background:color-mix(in srgb,#f5c542 18%,transparent)}
+.utbl td{white-space:nowrap}
+.utbl td small{color:var(--mute);font-weight:400}
+.urole{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.urole.adm{background:#43a9a0;color:#fff;border-color:#43a9a0}
 .ugrp{font-size:13px;font-weight:700;margin:16px 0 4px;color:var(--ink)}
 .uform{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px}
 .uform h4{margin:0 0 10px!important;border:0!important;padding:0!important}
@@ -1965,7 +1968,7 @@ setInterval(()=>{if(ME&&ME.exp<Date.now())logout("로그인 시간이 끝났어�
 applyMe(); if(!ME) setLgKind("sebang");
 /* ---------- 계정 관리 (관리자) · 내 비밀번호 ---------- */
 let users=[], uEdit=null, uDelArm=null;
-const myKey=()=>ME?(ME.kind+"|"+ME.id+"|"+ME.name):"";
+const myKey=()=>{if(!ME)return "";if(ME.id)return ME.kind+"|"+ME.id+"|"+ME.name;const u=(typeof users!=="undefined"?users:[]).find(x=>x.kind===ME.kind&&x.name===ME.name);return u?u.key:"";};
 function setSession(j){
   const keep=(()=>{try{return !!localStorage.getItem(LS_AUTH);}catch(e){return false;}})();
   ME={token:j.token,name:j.name,role:j.role,company:j.company,kind:j.kind,id:j.id||(ME&&ME.id),exp:j.exp};
@@ -1979,8 +1982,8 @@ function uResetForm(){uEdit=null;$("uForm").reset();$("uFormT").textContent="＋
 $("uReset").onclick=uResetForm;
 function renderUsers(){
   const grp=k=>users.filter(u=>u.kind===k);
-  const row=u=>`<tr class="${u.key===myKey()?"me":""}${uEdit&&uEdit.key===u.key?" me":""}"><td><b>${esc(u.name)}</b>${u.key===myKey()?' <small style="color:var(--mute)">(나)</small>':""}</td><td>${esc(u.company)}</td><td>${u.kind==="client"?"":esc(u.id)}</td><td><span class="rb ${u.role==="admin"?"adm":""}">${u.role==="admin"?"관리자":"보기 전용"}</span></td>
-    <td class="ac"><button type="button" data-ued="${esc(u.key)}">✏ 고치기 · 비밀번호</button>${u.key===myKey()?"":`<button type="button" data-udel="${esc(u.key)}">🗑 삭제</button>`}</td></tr>`;
+  const row=u=>`<tr class="${u.key===myKey()?"umine":""}${uEdit&&uEdit.key===u.key?" uedit":""}"><td><b>${esc(u.name)}</b>${u.key===myKey()?' <small>(나)</small>':""}</td><td>${esc(u.company)}</td><td>${u.kind==="client"?"":esc(u.id)}</td><td><span class="urole ${u.role==="admin"?"adm":""}">${u.role==="admin"?"관리자":"보기 전용"}</span></td>
+    <td class="ac"><button type="button" data-ued="${esc(u.key)}">✏ 고치기</button>${u.key===myKey()?"":`<button type="button" data-udel="${esc(u.key)}">🗑 삭제</button>`}</td></tr>`;
   const tbl=(t,list)=>list.length?`<div class="ugrp">${t} <small style="color:var(--mute);font-weight:400">${list.length}명</small></div><table class="utbl"><thead><tr><th>성명</th><th>회사</th><th>${t==="세방 직원"?"사번":""}</th><th>권한</th><th></th></tr></thead><tbody>${list.map(row).join("")}</tbody></table>`:"";
   $("uList").innerHTML=tbl("세방 직원",grp("sebang"))+tbl("고객사",grp("client"))||'<div class="stk-empty">계정이 없어요.</div>';
 }
