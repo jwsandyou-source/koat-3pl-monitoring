@@ -301,6 +301,27 @@ details.veh summary{cursor:pointer;color:var(--sea2);font-size:12.5px;user-selec
 #inToast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--sea);color:#fff;padding:11px 20px;border-radius:999px;font-size:14px;font-weight:700;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}
 #inToast.on{display:block}
 @media (max-width:620px){.inhead{grid-template-columns:1fr}}
+/* 계정 관리 */
+.utbl{width:100%;border-collapse:collapse;font-size:14px}
+.utbl th{font-size:12.5px;color:var(--mute);font-weight:500;text-align:left;padding:7px 8px;border-bottom:2px solid var(--ink);white-space:nowrap}
+.utbl td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.utbl td.ac{text-align:right;white-space:nowrap}
+.utbl td.ac button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:7px;padding:3px 9px;cursor:pointer;margin-left:4px}
+.utbl td.ac button:hover{color:var(--ink);border-color:var(--sea2)}
+.utbl td.ac button.sure{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
+.utbl tr.me td{background:color-mix(in srgb,#43a9a0 10%,transparent)}
+.rb{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;background:var(--panel);color:var(--mute)}
+.rb.adm{background:color-mix(in srgb,#43a9a0 20%,transparent);color:#2c8f86}
+.ugrp{font-size:13px;font-weight:700;margin:16px 0 4px;color:var(--ink)}
+.uform{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px}
+.uform h4{margin:0 0 10px!important;border:0!important;padding:0!important}
+.uform .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.uform label{display:block;font-size:12.5px;color:var(--mute);margin-bottom:4px}
+.uform input,.uform select{font:inherit;font-size:14px;width:100%;min-height:38px;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--bg);color:var(--ink)}
+.uform .acts{margin-top:12px}
+#uMsg,#pwMsg{font-size:13.5px;margin-top:8px;min-height:18px}
+#uMsg.e,#pwMsg.e{color:var(--bad)}#uMsg.ok,#pwMsg.ok{color:var(--ok)}
+@media (max-width:620px){.uform .g{grid-template-columns:1fr}}
 /* 로그인 */
 #updInfo{display:none!important}
 #login{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:#1F3743;background:radial-gradient(1200px 600px at 20% 0%,#2b4a58 0%,#1F3743 55%,#16282f 100%)}
@@ -330,7 +351,7 @@ details.veh summary{cursor:pointer;color:var(--sea2);font-size:12.5px;user-selec
 .me em.adm{background:#43a9a0;color:#fff}
 .me button{font:inherit;font-size:12.5px;border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:5px 10px;cursor:pointer}
 .me button:hover{background:rgba(255,255,255,.24)}
-body.viewer #btnSettings,body.viewer .gear,body.viewer #btnIn,body.viewer .recs td.ed,body.viewer .recs th.edh,body.viewer #inSrvBtn{display:none!important}
+body.viewer #btnUsers,body.viewer #btnSettings,body.viewer .gear,body.viewer #btnIn,body.viewer .recs td.ed,body.viewer .recs th.edh,body.viewer #inSrvBtn{display:none!important}
 .recs{margin-top:14px}
 .recs table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .recs th{font-size:12.5px;color:var(--mute);font-weight:500;text-align:left;padding:7px 12px;border-bottom:2px solid var(--ink);white-space:nowrap}
@@ -420,8 +441,8 @@ body.viewer #btnSettings,body.viewer .gear,body.viewer #btnIn,body.viewer .recs 
     <div class="lg-top"><span class="ciw"><img src="data:image/png;base64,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" alt="세방" width="142" height="32"></span><h2 id="lgT">한국농업기술진흥원<small>종자사업 3자물류 Monitoring</small></h2></div>
     <div class="lg-tabs" role="tablist"><button type="button" class="on" data-k="sebang" role="tab">세방 직원</button><button type="button" data-k="client" role="tab">고객사</button></div>
     <div class="lg-body">
-      <div id="lgNameRow" hidden><label for="lgName">성명</label><input type="text" id="lgName" autocomplete="name" placeholder="예: 홍길동"></div>
-      <label for="lgId" id="lgIdLbl">사번</label><input type="text" id="lgId" inputmode="numeric" autocomplete="username" placeholder="사번 8자리">
+      <div id="lgNameRow" hidden><label for="lgName">성명 (아이디)</label><input type="text" id="lgName" autocomplete="username" placeholder="예: 홍길동"></div>
+      <div id="lgIdRow"><label for="lgId" id="lgIdLbl">사번</label><input type="text" id="lgId" inputmode="numeric" autocomplete="username" placeholder="사번 8자리"></div>
       <label for="lgPw">비밀번호</label><input type="password" id="lgPw" autocomplete="current-password">
       <label class="lg-keep"><input type="checkbox" id="lgKeep" checked> 로그인 유지 (30일)</label>
       <button type="submit" id="lgBtn">로그인</button>
@@ -433,13 +454,13 @@ body.viewer #btnSettings,body.viewer .gear,body.viewer #btnIn,body.viewer .recs 
 <header class="band top">
   <div class="wrap">
     <div class="bar">
-      <div class="brand"><span class="ciw"><img src="data:image/png;base64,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" alt="세방" width="142" height="32"></span><span>세방 전북지사</span>
+      <div class="brand" id="goHome" role="link" tabindex="0" title="첫 화면으로 (배차현황 · 오늘)" style="cursor:pointer"><span class="ciw"><img src="data:image/png;base64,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" alt="세방" width="142" height="32"></span><span>세방 전북지사</span>
         <span class="tw" id="twGJ" title="김제(호남센터) 오늘 날씨"><em>김제</em><span>날씨 불러오는 중…</span></span>
         <span class="tw" id="twAD" title="안동(영남센터) 오늘 날씨"><em>안동</em><span>날씨 불러오는 중…</span></span></div>
       <div class="seg">
         <span class="live" id="live"><i></i>실시간</span>
         <span class="upd" id="updInfo"></span>
-        <span class="me" id="meBox" hidden><b id="meName"></b><em id="meRole"></em><button type="button" id="btnLogout">로그아웃</button></span>
+        <span class="me" id="meBox" hidden><b id="meName"></b><em id="meRole"></em><button type="button" id="btnUsers" title="계정 추가 · 비밀번호 변경 · 삭제">👥 계정 관리</button><button type="button" id="btnMyPw" title="내 비밀번호 바꾸기">🔑</button><button type="button" id="btnLogout">로그아웃</button></span>
         <button class="pill" id="btnRefresh" title="지금 바로 시트를 다시 읽어요">↻ 새로고침</button>
         <button class="pill hide-tv" id="btnSettings">⚙ 설정</button>
         <button class="pill hide-tv" id="btnTheme" title="밝게 · 어둡게 · 시스템 설정 따라가기">◐ <span id="themeLbl">자동</span></button>
@@ -565,6 +586,43 @@ body.viewer #btnSettings,body.viewer .gear,body.viewer #btnIn,body.viewer .recs 
 </div>
 <div id="inToast" role="status"></div>
 
+<!-- 계정 관리 (관리자) -->
+<div class="modal-bg" id="mUsers">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mUsersT" style="width:min(820px,100%)">
+    <div class="mh"><h2 id="mUsersT">👥 계정 관리</h2><button id="uX">✕ 닫기</button></div>
+    <div class="mb">
+      <div id="uList"><div class="stk-empty">불러오는 중…</div></div>
+      <form class="uform" id="uForm" autocomplete="off">
+        <h4 id="uFormT">＋ 계정 추가</h4>
+        <div class="g">
+          <div><label for="uKind">구분</label><select id="uKind"><option value="sebang">세방 직원</option><option value="client">고객사</option></select></div>
+          <div><label for="uCompany">회사명</label><input type="text" id="uCompany" placeholder="세방"></div>
+          <div><label for="uName" id="uNameLbl">성명</label><input type="text" id="uName"></div>
+          <div id="uIdRow"><label for="uId" id="uIdLbl">사번</label><input type="text" id="uId"></div>
+          <div><label for="uPw" id="uPwLbl">비밀번호</label><input type="password" id="uPw" autocomplete="new-password" placeholder="4자 이상"></div>
+          <div><label for="uRole">권한</label><select id="uRole"><option value="viewer">보기 전용</option><option value="admin">관리자</option></select></div>
+        </div>
+        <div id="uMsg" aria-live="polite"></div>
+        <div class="acts"><button type="button" class="btn gray" id="uReset">새로 입력</button><span><button type="submit" class="btn fill" id="uSave">계정 추가</button></span></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 내 비밀번호 -->
+<div class="modal-bg" id="mMyPw">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mMyPwT" style="width:min(420px,100%)">
+    <div class="mh"><h2 id="mMyPwT">🔑 내 비밀번호 바꾸기</h2><button id="pwX">✕ 닫기</button></div>
+    <form class="mb uform" id="pwForm" style="margin:0;border:0;border-radius:0" autocomplete="off">
+      <label for="pwCur">지금 비밀번호</label><input type="password" id="pwCur" autocomplete="current-password" style="margin-bottom:10px">
+      <label for="pwNew">새 비밀번호 (4자 이상)</label><input type="password" id="pwNew" autocomplete="new-password" style="margin-bottom:10px">
+      <label for="pwNew2">새 비밀번호 한 번 더</label><input type="password" id="pwNew2" autocomplete="new-password">
+      <div id="pwMsg" aria-live="polite"></div>
+      <div class="acts"><span></span><span><button type="submit" class="btn fill" id="pwSave">바꾸기</button></span></div>
+    </form>
+  </div>
+</div>
+
 <!-- 구글시트 연결 (센터별) -->
 <div class="modal-bg" id="mSheet">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mSheetT" style="width:min(640px,100%)">
@@ -664,12 +722,14 @@ function parseDate(raw,ym){
   if(raw==null)return null;
   const s=String(raw).trim(); if(!s)return null;
   const yNow=ym?+ym.slice(0,4):new Date().getFullYear();
+  // 년도 없이 월·일만 적힌 날짜: 탭의 달과 6달 넘게 차이 나면 앞뒤 해로 봐요 (예: 1월 탭의 12/22 → 작년 12월)
+  const yFor=mo=>{if(!ym)return yNow;const d=+mo-+ym.slice(5,7);return d>6?yNow-1:d<-6?yNow+1:yNow;};
   let m;
   if((m=s.match(/^(\d{5})(\.\d+)?$/))){ const d=new Date(Date.UTC(1899,11,30)+(+m[1])*86400000); return ymd(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()); }
   if((m=s.match(/(\d{4})\s*[^\d]\s*(\d{1,2})\s*[^\d]\s*(\d{1,2})/))) return ymd(m[1],m[2],m[3]);
-  if((m=s.match(/(\d{1,2})\s*월\s*(\d{1,2})/))) return ymd(yNow,m[1],m[2]);
+  if((m=s.match(/(\d{1,2})\s*월\s*(\d{1,2})/))) return ymd(yFor(m[1]),m[1],m[2]);
   if((m=s.match(/^(\d{2})\s*[.\/\-]\s*(\d{1,2})\s*[.\/\-]\s*(\d{1,2})/))) return ymd(2000+ +m[1],m[2],m[3]);
-  if((m=s.match(/^(\d{1,2})\s*[.\/\-]\s*(\d{1,2})/))) return ymd(yNow,m[1],m[2]);
+  if((m=s.match(/^(\d{1,2})\s*[.\/\-]\s*(\d{1,2})/))) return ymd(yFor(m[1]),m[1],m[2]);
   if((m=s.match(/^(\d{4})(\d{2})(\d{2})$/))) return ymd(m[1],m[2],m[3]);
   if(ym&&(m=s.match(/^(\d{1,2})\s*일/))) return ymd(yNow,+ym.slice(5,7),m[1]);
   return null;
@@ -861,16 +921,21 @@ function monthsNeeded(day){
   if(state.range==="upcoming"&&+day.slice(8,10)>=24) out.push(addMonth(ym,1));
   return out;
 }
+/* 정산 때문에 이번 달 배차가 다음 달 탭에 적히기도 해요 (예: 12월 배차 → 「01월 수매」 탭).
+   그래서 이번 달 탭과 다음 달 탭을 함께 읽고, 탭 이름이 아니라 상차일시로 날짜를 골라요 */
+const catMiss={};
 async function loadCat(c,day){
   const res={ok:false,updated:new Date()};
-  const yms=monthsNeeded(day);
-  try{
-    const main=await loadCatMonth(c,yms[0]);
-    res.ok=true;res.rows=main.rows;res.tab=main.tab;res.note=main.note;
-    for(const ym of yms.slice(1)){ // 다음 달 탭은 있으면 같이 읽어요
-      try{const nx=await loadCatMonth(c,ym);res.rows=res.rows.concat(nx.rows);res.tab+=" + "+nx.tab;}catch(e){}
-    }
-  }catch(e){res.error=e.message||String(e);}
+  const yms=[...new Set(monthsNeeded(day).concat([addMonth(day.slice(0,7),1)]))];
+  let rows=[],tabs=[],note="",firstErr=null;
+  for(const ym of yms){
+    const mk=c.id+"|"+ym;
+    if(ym!==yms[0]&&catMiss[mk]&&Date.now()-catMiss[mk]<120000) continue;   // 없는 다음 달 탭은 2분 동안 다시 묻지 않아요
+    try{const r=await loadCatMonth(c,ym);rows=rows.concat(r.rows);tabs.push(r.tab);if(ym===yms[0])note=r.note;delete catMiss[mk];}
+    catch(e){catMiss[mk]=Date.now();if(ym===yms[0])firstErr=e;}
+  }
+  if(tabs.length){res.ok=true;res.rows=rows;res.tab=tabs.join(" + ");res.note=tabs.length>1?"":note;}
+  else res.error=firstErr?(firstErr.message||String(firstErr)):"시트를 읽지 못했어요.";
   return res;
 }
 
@@ -1086,7 +1151,7 @@ function parsePick(t,cur){
   t=String(t||"").trim().replace(/\([^)]*\)/g,"").trim(); if(!t) return null;
   if(/^오늘$/.test(t)) return todayStr(); if(/^어제$/.test(t)) return addDays(todayStr(),-1); if(/^내일$/.test(t)) return addDays(todayStr(),1);
   const y0=+cur.slice(0,4), m0=+cur.slice(5,7); let m, y, mo, d;
-  const near=mm=>{const c=y0*12+m0;return [y0-1,y0,y0+1].sort((a,b)=>Math.abs(a*12+mm-c)-Math.abs(b*12+mm-c))[0];}; // 연도를 안 적으면 지금 보는 날짜와 가까운 해로
+  const near=mm=>{const c=y0*12+m0;return [y0-1,y0,y0+1].sort((a,b)=>Math.abs(a*12+mm-c)-Math.abs(b*12+mm-c))[0];}; // 년도를 안 적으면 지금 보는 날짜와 가까운 해로
   if((m=t.match(/^(\d{4})\s*[.\/\-년]\s*(\d{1,2})\s*[.\/\-월]\s*(\d{1,2})\s*일?\.?$/))) [y,mo,d]=[+m[1],+m[2],+m[3]];
   else if((m=t.match(/^(\d{4})(\d{2})(\d{2})$/))) [y,mo,d]=[+m[1],+m[2],+m[3]];
   else if((m=t.match(/^(\d{2})(\d{2})(\d{2})$/))) [y,mo,d]=[2000+ +m[1],+m[2],+m[3]];
@@ -1134,6 +1199,9 @@ function attachPick(id,apply){
 }
 const dayPickCtl=attachPick("dayPick",v=>setView(v===todayStr()?null:v));
 $("btnToday").onclick=()=>setView(null);
+/* 로고를 누르면 첫 화면(배차현황 · 오늘)으로 돌아가요 */
+function goHome(){["mSet","mSheet","mIn","mUsers","mMyPw"].forEach(i=>{const el=$(i);if(el)el.classList.remove("on");});if(stkDay)setStkDay(null);setPage("disp");if(viewDay)setView(null);window.scrollTo({top:0,behavior:"smooth"});}
+$("goHome").onclick=goHome; $("goHome").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome();}};
 function shiftDay(n){const t=addDays(viewDay||todayStr(),n);setView(t===todayStr()?null:t);}
 $("dayPrev").onclick=()=>shiftDay(-1);
 $("dayNext").onclick=()=>shiftDay(1);
@@ -1161,7 +1229,7 @@ function fillSet(s){
   $("sDate").value=s.dateCol||"";$("sDrv").value=s.driverCols||"";$("sExtra").value=s.extraCols||"";$("sInt").value=s.interval;
 }
 function openSet(){fillSet(state);$("mSet").classList.add("on");setTimeout(()=>$("sDate").focus(),50);}
-function closeSet(){$("mSet").classList.remove("on");$("mSheet").classList.remove("on");closeIn();}
+function closeSet(){$("mSet").classList.remove("on");$("mSheet").classList.remove("on");closeIn();{const el=$("mUsers");if(el)el.classList.remove("on");}}
 
 /* ---------- 구글시트 연결 (센터별 주소) ---------- */
 function sheetStatus(region){
@@ -1257,7 +1325,7 @@ function yearOf(lot,note){
   let m=s.match(/^(\d{2})\s*년/); if(m) return m[1]+"년산";
   m=s.match(/^\s*\d{1,3}-\d{1,3}-(\d{2})(?![\d-])/); if(m) return m[1]+"년산";
   m=String(note||"").match(/생산년도\s*(?:20)?(\d{2})/); if(m) return m[1]+"년산";
-  return "연도 미상";
+  return "년도 미상";
 }
 function parseStock(grid,ym){
   const norm=s=>String(s==null?"":s).replace(/\s+/g,"");
@@ -1427,9 +1495,9 @@ function stkMatch(l){
   const q=stkFilt.q.trim().toLowerCase();
   return !q||(l.crop+" "+l.vr+" "+l.year+" "+l.lot+" "+l.note).toLowerCase().includes(q);
 }
-function fmtT(v){ // 큰 숫자는 톤으로
+function fmtT(v){ // 재고는 모두 kg으로 보여요
   if(v==null||isNaN(v)) return "–";
-  return Math.abs(v)>=1000?(Math.round(v/100)/10).toLocaleString("ko-KR",{maximumFractionDigits:1})+"<small>톤</small>":fmtKg(v)+"<small>kg</small>";
+  return fmtKg(v)+"<small>kg</small>";
 }
 function prepStock(r,cd){ // 고른 날까지(그날 포함) 출고를 빼요
   const sd=selDay(r.dates), si=sd?r.dates.indexOf(sd):-1;
@@ -1516,7 +1584,7 @@ function renderStock(){
     v.lots.push(l); c.lots.push(l);
   });
   const remOf=ls=>ssum(ls,l=>l.remAt);
-  const yearGroups=ls=>{const m=new Map();ls.forEach(l=>{const k=l.year||"연도 미상";if(!m.has(k))m.set(k,[]);m.get(k).push(l);});
+  const yearGroups=ls=>{const m=new Map();ls.forEach(l=>{const k=l.year||"년도 미상";if(!m.has(k))m.set(k,[]);m.get(k).push(l);});
     return [...m].map(([label,lots])=>({label,lots})).sort((a,b)=>{const y=s=>{const t=s.match(/^(\d{2})년산/);return t?+t[1]:999;};return y(a.label)-y(b.label)||a.label.localeCompare(b.label);});};
   crops.sort((a,b)=>remOf(b.lots)-remOf(a.lots));
   crops.forEach(c=>c.vars.sort((a,b)=>remOf(b.lots)-remOf(a.lots)));
@@ -1534,7 +1602,7 @@ function renderStock(){
     let h=`<tr class="cr${open?" open":""}" data-ck="${esc(ck)}"><td><b>${esc(c.name)}</b><small>${c.vars.length}품종</small></td>${cells(c.lots)}</tr>`;
     if(open) c.vars.forEach(v=>{
       const vk=ck+"|"+v.name, vo=q||openVK.has(vk);
-      h+=`<tr class="vr${vo?" open":""}" data-vk="${esc(vk)}"><td><b>${esc(v.name)}</b><small>${yearGroups(v.lots).length}개 연도</small></td>${cells(v.lots)}</tr>`;
+      h+=`<tr class="vr${vo?" open":""}" data-vk="${esc(vk)}"><td><b>${esc(v.name)}</b><small>${yearGroups(v.lots).length}개 년도</small></td>${cells(v.lots)}</tr>`;
       // 같은 생산년도는 한 줄로 (두 센터 합계일 때는 호남·영남 칸으로 나눠 보여요)
       if(vo) yearGroups(v.lots).forEach(g=>{const notes=[...new Set(g.lots.map(l=>l.note).filter(Boolean))].join(", ");
         h+=`<tr class="lr"><td>${esc(g.label)}${notes?`<em>${esc(notes)}</em>`:""}</td>${cells(g.lots)}</tr>`;});
@@ -1638,7 +1706,7 @@ function renderIn(){
       <td>${yCell}</td>
       <td class="q"><input type="text" inputmode="decimal" data-i="${i}" data-f="qty" value="${esc(r.qty)}" placeholder="${r.kind==="조정"?"+/− kg":"kg"}"></td>
       <td><input type="text" data-i="${i}" data-f="note" value="${esc(r.note)}" maxlength="200" placeholder="${r.kind==="출고"?"예: 출고처":r.kind==="입고"?"예: 정선 입고":"예: 실사 차이"}"></td>
-      <td class="st${warn?" warn":""}">${r.ny?"새 연도 · 0":st==null?"–":`<b>${fmtKg(st)}</b>${after!=null&&q?`<br>→ ${fmtKg(after)}`:""}`}</td>
+      <td class="st${warn?" warn":""}">${r.ny?"새 년도 · 0":st==null?"–":`<b>${fmtKg(st)}</b>${after!=null&&q?`<br>→ ${fmtKg(after)}`:""}`}</td>
       <td>${inRows.length>1?`<button type="button" class="x" data-rm="${i}" title="이 줄 빼기" aria-label="이 줄 빼기">✕</button>`:""}</td></tr>`;
   }).join("");
 }
@@ -1764,22 +1832,21 @@ function applyMe(){
 }
 function setLgKind(k){
   lgKind=k; document.querySelectorAll(".lg-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
-  $("lgNameRow").hidden=k!=="client"; $("lgIdLbl").textContent=k==="client"?"아이디":"사번";
-  $("lgId").placeholder=k==="client"?"아이디":"사번 8자리"; $("lgId").inputMode=k==="client"?"text":"numeric";
+  $("lgNameRow").hidden=k!=="client"; $("lgIdRow").hidden=k==="client";
   $("lgMsg").textContent="";
   setTimeout(()=>(k==="client"?$("lgName"):$("lgId")).focus(),20);
 }
 document.querySelector(".lg-tabs").onclick=e=>{const b=e.target.closest("button[data-k]");if(b)setLgKind(b.dataset.k);};
 $("lgForm").onsubmit=async e=>{
   e.preventDefault();
-  const id=$("lgId").value.trim(), pw=$("lgPw").value, name=$("lgName").value.trim(), msg=$("lgMsg");
+  const name=$("lgName").value.replace(/\s/g,""), id=lgKind==="client"?name:$("lgId").value.trim(), pw=$("lgPw").value, msg=$("lgMsg");
   if(lgKind==="client"&&!name){msg.textContent="성명을 적어 주세요.";$("lgName").focus();return;}
-  if(!id){msg.textContent=(lgKind==="client"?"아이디":"사번")+"를 적어 주세요.";$("lgId").focus();return;}
+  if(!id){msg.textContent="사번을 적어 주세요.";$("lgId").focus();return;}
   if(!pw){msg.textContent="비밀번호를 적어 주세요.";$("lgPw").focus();return;}
   $("lgBtn").disabled=true; $("lgBtn").textContent="확인하는 중…"; msg.textContent="";
   try{
     const j=await callApi("login",{kind:lgKind,id,pw,name,keep:$("lgKeep").checked});
-    ME={token:j.token,name:j.name,role:j.role,company:j.company,kind:j.kind,exp:j.exp};
+    ME={token:j.token,name:j.name,role:j.role,company:j.company,kind:j.kind,id,exp:j.exp};
     try{if($("lgKeep").checked)localStorage.setItem(LS_AUTH,JSON.stringify(ME));else localStorage.removeItem(LS_AUTH);}catch(e2){}
     $("lgPw").value=""; applyMe(); render(); countdown=0; refreshing=false; refreshAll();
   }catch(err){msg.textContent=err.message||String(err);$("lgPw").select();}
@@ -1792,6 +1859,81 @@ function logout(text){
 $("btnLogout").onclick=()=>logout();
 setInterval(()=>{if(ME&&ME.exp<Date.now())logout("로그인 시간이 끝났어요. 다시 로그인해 주세요.");},60000);
 applyMe(); if(!ME) setLgKind("sebang");
+/* ---------- 계정 관리 (관리자) · 내 비밀번호 ---------- */
+let users=[], uEdit=null, uDelArm=null;
+const myKey=()=>ME?(ME.kind+"|"+ME.id+"|"+ME.name):"";
+function setSession(j){
+  const keep=(()=>{try{return !!localStorage.getItem(LS_AUTH);}catch(e){return false;}})();
+  ME={token:j.token,name:j.name,role:j.role,company:j.company,kind:j.kind,id:j.id||(ME&&ME.id),exp:j.exp};
+  try{if(keep)localStorage.setItem(LS_AUTH,JSON.stringify(ME));}catch(e){}
+  applyMe(); renderStock&&page==="stock"&&renderStock();
+}
+function uKindUi(){const k=$("uKind").value;$("uIdRow").hidden=k==="client";$("uNameLbl").textContent=k==="client"?"성명 (아이디)":"성명";if(!uEdit&&!$("uCompany").value.trim()||["세방","한국농업기술진흥원"].includes($("uCompany").value.trim()))$("uCompany").value=k==="client"?"한국농업기술진흥원":"세방";}
+$("uKind").onchange=uKindUi;
+function uMsg(t,c){const el=$("uMsg");el.textContent=t||"";el.className=c||"";}
+function uResetForm(){uEdit=null;$("uForm").reset();$("uFormT").textContent="＋ 계정 추가";$("uSave").textContent="계정 추가";$("uPwLbl").textContent="비밀번호";$("uPw").placeholder="4자 이상";uKindUi();uMsg("");renderUsers();}
+$("uReset").onclick=uResetForm;
+function renderUsers(){
+  const grp=k=>users.filter(u=>u.kind===k);
+  const row=u=>`<tr class="${u.key===myKey()?"me":""}${uEdit&&uEdit.key===u.key?" me":""}"><td><b>${esc(u.name)}</b>${u.key===myKey()?' <small style="color:var(--mute)">(나)</small>':""}</td><td>${esc(u.company)}</td><td>${u.kind==="client"?"":esc(u.id)}</td><td><span class="rb ${u.role==="admin"?"adm":""}">${u.role==="admin"?"관리자":"보기 전용"}</span></td>
+    <td class="ac"><button type="button" data-ued="${esc(u.key)}">✏ 고치기 · 비밀번호</button>${u.key===myKey()?"":`<button type="button" data-udel="${esc(u.key)}">🗑 삭제</button>`}</td></tr>`;
+  const tbl=(t,list)=>list.length?`<div class="ugrp">${t} <small style="color:var(--mute);font-weight:400">${list.length}명</small></div><table class="utbl"><thead><tr><th>성명</th><th>회사</th><th>${t==="세방 직원"?"사번":""}</th><th>권한</th><th></th></tr></thead><tbody>${list.map(row).join("")}</tbody></table>`:"";
+  $("uList").innerHTML=tbl("세방 직원",grp("sebang"))+tbl("고객사",grp("client"))||'<div class="stk-empty">계정이 없어요.</div>';
+}
+async function openUsers(){
+  if(!isAdmin()) return;
+  $("mUsers").classList.add("on"); uResetForm(); $("uList").innerHTML='<div class="stk-empty">불러오는 중…</div>';
+  try{const j=await callApi("users",{});users=j.users||[];renderUsers();}
+  catch(e){$("uList").innerHTML=`<div class="stk-empty">⚠ ${esc(e.message||e)}</div>`;}
+}
+$("btnUsers").onclick=openUsers;
+$("uX").onclick=()=>$("mUsers").classList.remove("on");
+$("mUsers").addEventListener("click",e=>{if(e.target.id==="mUsers")$("mUsers").classList.remove("on");});
+$("uList").onclick=async e=>{
+  const ed=e.target.closest("[data-ued]");
+  if(ed){const u=users.find(x=>x.key===ed.dataset.ued);if(!u)return;uEdit=u;
+    $("uKind").value=u.kind;$("uCompany").value=u.company;$("uName").value=u.name;$("uId").value=u.id;$("uRole").value=u.role;$("uPw").value="";
+    uKindUi();$("uFormT").textContent="✏ "+u.name+" 계정 고치기";$("uSave").textContent="고친 내용 저장";
+    $("uPwLbl").textContent="새 비밀번호 (바꿀 때만)";$("uPw").placeholder="비워 두면 그대로";uMsg("");renderUsers();$("uForm").scrollIntoView({behavior:"smooth",block:"nearest"});$("uPw").focus();return;}
+  const dl=e.target.closest("[data-udel]");
+  if(dl){
+    if(uDelArm!==dl){if(uDelArm){uDelArm.classList.remove("sure");uDelArm.textContent="🗑 삭제";}uDelArm=dl;dl.classList.add("sure");dl.textContent="정말 삭제?";setTimeout(()=>{if(uDelArm===dl){dl.classList.remove("sure");dl.textContent="🗑 삭제";uDelArm=null;}},4000);return;}
+    uDelArm=null;dl.disabled=true;dl.textContent="지우는 중…";
+    try{const j=await callApi("userDel",{key:dl.dataset.udel});users=j.users||[];if(uEdit&&uEdit.key===dl.dataset.udel)uResetForm();else renderUsers();uMsg("계정을 지웠어요.","ok");}
+    catch(err){uMsg(err.message||String(err),"e");renderUsers();}
+  }
+};
+$("uForm").onsubmit=async e=>{
+  e.preventDefault();
+  const acc={kind:$("uKind").value,company:$("uCompany").value.trim(),name:$("uName").value.replace(/\s/g,""),id:$("uId").value.trim(),role:$("uRole").value}, pw=$("uPw").value;
+  if(acc.kind==="client") acc.id=acc.name;
+  if(!acc.name){uMsg("성명을 적어 주세요.","e");return;}
+  if(!acc.id){uMsg("사번을 적어 주세요.","e");return;}
+  if(!uEdit&&pw.length<4){uMsg("비밀번호를 4자 이상 적어 주세요.","e");return;}
+  if(uEdit&&pw&&pw.length<4){uMsg("새 비밀번호는 4자 이상으로 적어 주세요.","e");return;}
+  $("uSave").disabled=true;
+  try{
+    const j=await callApi("userSave",{orig:uEdit?uEdit.key:"",acc,pw:pw||""});
+    users=j.users||[]; const was=uEdit; if(j.self) setSession(j.self);
+    uResetForm(); uMsg(was?(was.name+" 계정을 고쳤어요."+(pw?" 비밀번호도 바꿨어요.":"")):(acc.name+" 계정을 만들었어요."),"ok");
+  }catch(err){uMsg(err.message||String(err),"e");}
+  finally{$("uSave").disabled=false;}
+};
+function pwMsg(t,c){const el=$("pwMsg");el.textContent=t||"";el.className=c||"";}
+$("btnMyPw").onclick=()=>{$("pwForm").reset();pwMsg("");$("mMyPw").classList.add("on");setTimeout(()=>$("pwCur").focus(),30);};
+$("pwX").onclick=()=>$("mMyPw").classList.remove("on");
+$("mMyPw").addEventListener("click",e=>{if(e.target.id==="mMyPw")$("mMyPw").classList.remove("on");});
+$("pwForm").onsubmit=async e=>{
+  e.preventDefault();
+  const cur=$("pwCur").value, a=$("pwNew").value, b=$("pwNew2").value;
+  if(!cur){pwMsg("지금 비밀번호를 적어 주세요.","e");return;}
+  if(a.length<4){pwMsg("새 비밀번호는 4자 이상으로 적어 주세요.","e");return;}
+  if(a!==b){pwMsg("새 비밀번호 두 칸이 서로 달라요.","e");return;}
+  $("pwSave").disabled=true;
+  try{const j=await callApi("myPw",{cur,pw:a});setSession(j);$("pwForm").reset();pwMsg("비밀번호를 바꿨어요.","ok");setTimeout(()=>$("mMyPw").classList.remove("on"),1200);}
+  catch(err){pwMsg(err.message||String(err),"e");}
+  finally{$("pwSave").disabled=false;}
+};
 $("stkDPrev").onclick=()=>setStkDay(addDays(stkCur(),-1));
 $("stkDNext").onclick=()=>setStkDay(addDays(stkCur(),1));
 $("stkDToday").onclick=()=>setStkDay(null);
