@@ -301,6 +301,28 @@ details.veh summary{cursor:pointer;color:var(--sea2);font-size:12.5px;user-selec
 #inToast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--sea);color:#fff;padding:11px 20px;border-radius:999px;font-size:14px;font-weight:700;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}
 #inToast.on{display:block}
 @media (max-width:620px){.inhead{grid-template-columns:1fr}}
+/* 표에 바로 입력 (관리자) */
+.stbl td.ic{white-space:nowrap}
+.stbl td.ic .cur{font-size:12px;color:var(--mute);margin-right:6px}
+.stbl td.ic .cur.i{color:#2c8f86}
+.stbl input.qi{font:inherit;font-size:14px;width:92px;min-height:32px;padding:3px 8px;text-align:right;font-variant-numeric:tabular-nums;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+.stbl input.qi::placeholder{color:color-mix(in srgb,var(--mute) 60%,transparent);font-size:12.5px}
+.stbl input.qi:focus{outline:2px solid #43a9a0;outline-offset:0;border-color:#43a9a0}
+.stbl input.qi.has{background:color-mix(in srgb,#f5c542 22%,var(--bg));border-color:#d9a400;font-weight:700}
+.stbl input.qi.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--bg))}
+.stbl td.rem.pend{background:color-mix(in srgb,#f5c542 16%,transparent)}
+.stbl td.rem small{display:block;font-size:11.5px;color:var(--mute);font-weight:400}
+.stbl td.rem.neg b{color:var(--bad)}
+#inlineBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:12px;background:var(--sea);color:#fff;border-radius:14px;padding:10px 12px 10px 18px;box-shadow:0 12px 30px rgba(0,0,0,.28);font-size:14px;max-width:calc(100% - 24px);flex-wrap:wrap}
+#inlineBar.on{display:flex}
+#inlineBar b{font-weight:700}
+#inlineBar .w{color:#ffd36b;font-weight:700}
+#inlineBar button{font:inherit;font-size:14px;border:0;border-radius:9px;padding:8px 14px;cursor:pointer}
+#ibCancel{background:rgba(255,255,255,.14);color:#fff}
+#ibSave{background:#43a9a0;color:#fff;font-weight:700}
+#ibSave.sure{background:#d9a400}
+#ibSave:disabled{opacity:.6;cursor:wait}
+.stk-tip{font-size:12.5px;color:var(--mute);margin:-4px 0 8px}
 /* 계정 관리 */
 .utbl{width:100%;border-collapse:collapse;font-size:14px}
 .utbl th{font-size:12.5px;color:var(--mute);font-weight:500;text-align:left;padding:7px 8px;border-bottom:2px solid var(--ink);white-space:nowrap}
@@ -585,6 +607,7 @@ body.viewer #btnUsers,body.viewer #btnSettings,body.viewer .gear,body.viewer #bt
   </div>
 </div>
 <div id="inToast" role="status"></div>
+<div id="inlineBar" role="region" aria-label="저장하지 않은 입출고"><span id="ibText"></span><button type="button" id="ibCancel">취소</button><button type="button" id="ibSave">저장</button></div>
 
 <!-- 계정 관리 (관리자) -->
 <div class="modal-bg" id="mUsers">
@@ -1038,7 +1061,7 @@ function render(){
   $("matrix").innerHTML=CENTERS.map(ct=>{
     const g=G[ct.region];
     const head=g.total?`<b class="${g.left?"has":""}">${g.done} / ${g.total}대 배차${g.left?" · 미배차 "+g.left+"대":""}</b>`:`<b>${loadCount?"":"물량 없음"}</b>`;
-    return `<section class="side"><div class="side-h"><h2>${ct.name}</h2><button class="gear" data-cfg="${ct.region}" title="${ct.name} 구글시트·탭 설정" aria-label="${ct.name} 구글시트 설정">⚙</button>${head}</div>
+    return `<section class="side"><div class="side-h"><h2>${ct.name}</h2><button class="gear" data-cfg="${ct.region}" title="${ct.name} 구글시트·탭 설정" aria-label="${ct.name} 구글시트 설정">⚙</button></div>
       <div class="side-cards">${CATS.filter(c=>c.region===ct.region).map(c=>cellHTML(c,res[c.id],sums[c.id],day)).join("")}</div></section>`;
   }).join("");
 
@@ -1517,8 +1540,12 @@ function prepStock(r,cd){ // 고른 날까지(그날 포함) 출고를 빼요
     l.remAt=l.prev+l.uptoIn+l.uptoAdj-l.upto;});
 }
 const ssum=(a,f)=>a.reduce((s,l)=>s+f(l),0);
+let pend={}, inBase={}, stockDirty=false, ibArm=false;   // 표에 바로 적은 입출고 (저장 전)
+function inKey(rg,crop,vr,year){return [rg,crop,vr,year].join("|");}
 function renderStock(){
-  $("btnIn").hidden=logMode!==true||!isAdmin();
+  const ae=document.activeElement; if(ae&&ae.classList&&ae.classList.contains("qi")&&$("stkBody").contains(ae)){stockDirty=true;return;}
+  stockDirty=false;
+  $("btnIn").hidden=true;   // 입출고는 표에 바로 적어요 (고치기는 기록 카드의 ✏ 버튼)
   const cd=stkCur(), all=stkView==="all";
   setPickVal("stkPick",cd); $("stkDToday").hidden=!stkDay;
   document.querySelectorAll("#stkSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===stkView));
@@ -1604,6 +1631,14 @@ function renderStock(){
     const v=(x,c)=>`<td class="${x?c:"z"}">${x?fmtKg(x):"–"}</td>`;
     return `<td class="z">${fmtKg(prevDay)}</td>`+v(di,"i")+v(d,"o")+`<td class="${m<-0.05?"neg":""}"><b>${fmtKg(m)}</b></td>`;
   };
+  const canInline=isLog&&!all&&isAdmin();
+  const cellsIn=(ls,key)=>{   // 입고·출고 칸에 바로 적어요. 현 재고는 적는 대로 바뀌어 보여요
+    const d=ssum(ls,l=>l.day),di=ssum(ls,l=>l.dayIn||0),da=ssum(ls,l=>l.dayAdj||0),m=remOf(ls), prevDay=m-di-da+d;
+    inBase[key]=m;
+    const pv=pend[key]||{}, a=m+(pv.i||0)-(pv.o||0), has=!!(pv.i||pv.o);
+    const box=(t,cur)=>`<td class="ic">${cur?`<span class="cur ${t}">${fmtKg(cur)}</span>`:""}<input class="qi${(t==="i"?pv.iRaw:pv.oRaw)?" has":""}" data-k="${esc(key)}" data-t="${t}" inputmode="decimal" autocomplete="off" value="${esc((t==="i"?pv.iRaw:pv.oRaw)||"")}" placeholder="${t==="i"?"+ 입고":"+ 출고"}" aria-label="${t==="i"?"입고":"출고"} 수량(kg)"></td>`;
+    return `<td class="z">${fmtKg(prevDay)}</td>`+box("i",di)+box("o",d)+`<td class="rem${has?" pend":""}${a<-0.05?" neg":""}" data-rk="${esc(key)}"><b>${fmtKg(a)}</b>${has?`<small>지금 ${fmtKg(m)}</small>`:""}</td>`;
+  };
   const q=!!stkFilt.q.trim();
   const rng=`${mon}/1~${md(cd)}`;
   const head=`<tr><th>작물 · 품종 · 생산년도 (kg)${all?" · 두 센터 합계":""}</th><th>전일 재고</th><th>${md(cd)} 입고</th><th>${md(cd)} 출고</th><th>현 재고</th></tr>`;
@@ -1615,10 +1650,13 @@ function renderStock(){
       h+=`<tr class="vr${vo?" open":""}" data-vk="${esc(vk)}"><td><b>${esc(v.name)}</b><small>${yearGroups(v.lots).length}개 년도</small></td>${cells(v.lots)}</tr>`;
       // 같은 생산년도는 한 줄로 (두 센터 합계일 때는 호남·영남 칸으로 나눠 보여요)
       if(vo) yearGroups(v.lots).forEach(g=>{const notes=[...new Set(g.lots.map(l=>l.note).filter(Boolean))].join(", ");
-        h+=`<tr class="lr"><td>${esc(g.label)}${notes?`<em>${esc(notes)}</em>`:""}</td>${cells(g.lots)}</tr>`;});
+        const ik=canInline&&!g.lots.some(l=>l.orphan)?inKey(stkView,g.lots[0].crop,g.lots[0].vr,g.lots[0].year):"";
+        h+=`<tr class="lr"><td>${esc(g.label)}${notes?`<em>${esc(notes)}</em>`:""}</td>${ik?cellsIn(g.lots,ik):cells(g.lots)}</tr>`;});
     });
     return h;}).join(""):`<tr><td colspan="5" class="stk-empty">${q?"조건에 맞는 재고가 없어요.":"보여 줄 재고가 없어요."}</td></tr>`;
   const fl=[].concat(...crops.map(c=>c.lots));
+  if(canInline) x+=`<div class="stk-tip">✏ 품종을 펼쳐 생산년도 줄의 입고·출고 칸에 수량을 적고, 아래 <b>저장</b>(또는 Enter)을 누르면 바로 반영돼요. 적은 수량은 그날 기록에 더해져요.</div>`;
+  else if(isLog&&all&&isAdmin()) x+=`<div class="stk-tip">✏ 입고·출고를 표에 바로 적으려면 위에서 <b>호남센터</b>나 <b>영남센터</b>를 골라 주세요.</div>`;
   x+=`<div class="stbl-wrap"><table class="stbl"><thead>${head}</thead><tbody>${body}</tbody>${crops.length>1?`<tfoot><tr><td>합계${q?" (검색 결과)":""}</td>${cells(fl)}</tr></tfoot>`:""}</table></div>`;
   if(isLog){
     const dr=[].concat(...okR.map(([ct,r])=>(r.recs||[]).filter(o=>o.date===cd).map(o=>Object.assign({ct:ct.region},o)))).sort((a,b)=>a.row-b.row);
@@ -1647,10 +1685,11 @@ function stkClick(e){
 }
 $("stkBody").onclick=stkClick;
 $("stkNotice").onclick=stkClick;
-$("stkSeg").onclick=e=>{const b=e.target.closest("button[data-v]");if(!b)return;stkView=b.dataset.v;renderStock();};
+$("stkSeg").onclick=e=>{const b=e.target.closest("button[data-v]");if(!b)return;if(b.dataset.v!==stkView)clearInline("센터를 바꿔서 저장 안 한 입력을 지웠어요.");stkView=b.dataset.v;renderStock();};
 function setStkDay(d){
-  const t=todayStr(), before=stkCur().slice(0,7);
+  const t=todayStr(), before=stkCur().slice(0,7), was=stkCur();
   stkDay=(!d||d===t)?null:d;
+  if(stkCur()!==was) clearInline("날짜를 바꿔서 저장 안 한 입력을 지웠어요.");
   if(stkCur().slice(0,7)!==before){stockRes={};renderStock();refreshing=false;countdown=0;refreshAll();return;} // 달이 바뀌면 그 달 탭을 새로 읽어요
   renderStock();
 }
@@ -1828,6 +1867,61 @@ async function delRec(btn,o){
   catch(e){toast("⚠ "+(e.message||e));btn.disabled=false;btn.textContent="🗑 지우기";}
 }
 $("btnIn").onclick=()=>openIn();
+/* ---------- 표에 바로 입력 (관리자) ---------- */
+function pendList(){return Object.entries(pend).filter(([,v])=>v.i||v.o);}
+function updBar(){
+  const L=pendList(), bar=$("inlineBar");
+  if(!L.length){bar.classList.remove("on");ibArm=false;$("ibSave").classList.remove("sure");$("ibSave").textContent="저장";return;}
+  let ti=0,to=0,n=0; const neg=[];
+  L.forEach(([k,v])=>{if(v.i){ti+=v.i;n++;}if(v.o){to+=v.o;n++;}const a=(inBase[k]||0)+(v.i||0)-(v.o||0);if(a<-0.05)neg.push(k.split("|").slice(2).join(" · ")+" "+fmtKg(a)+"kg");});
+  $("ibText").innerHTML=`<b>${md(stkCur())}</b> 저장 전 <b>${n}건</b>${ti?` · 입고 ${fmtKg(ti)}kg`:""}${to?` · 출고 ${fmtKg(to)}kg`:""}`+(neg.length?` · <span class="w">⚠ 재고보다 많이 출고: ${esc(neg.slice(0,2).join(", "))}${neg.length>2?" 외":""}</span>`:"");
+  bar.classList.add("on");
+  if(!ibArm){$("ibSave").textContent="저장";$("ibSave").classList.remove("sure");}
+}
+function showRem(k){
+  const td=[...document.querySelectorAll("#stkBody td.rem")].find(t=>t.dataset.rk===k); if(!td) return;
+  const v=pend[k]||{}, m=inBase[k]||0, a=m+(v.i||0)-(v.o||0), has=!!(v.i||v.o);
+  td.classList.toggle("pend",has); td.classList.toggle("neg",a<-0.05);
+  td.innerHTML=`<b>${fmtKg(a)}</b>`+(has?`<small>지금 ${fmtKg(m)}</small>`:"");
+}
+$("stkBody").addEventListener("input",e=>{
+  const t=e.target; if(!t.classList||!t.classList.contains("qi")) return;
+  const k=t.dataset.k, raw=t.value.trim(), q=raw?numv(raw):null, bad=!!raw&&(q==null||q<=0);
+  const v=pend[k]||(pend[k]={});
+  if(t.dataset.t==="i"){v.iRaw=raw;v.i=bad?0:(q||0);}else{v.oRaw=raw;v.o=bad?0:(q||0);}
+  if(!v.iRaw&&!v.oRaw) delete pend[k];
+  t.classList.toggle("has",!!raw&&!bad); t.classList.toggle("bad",bad);
+  ibArm=false; showRem(k); updBar();
+});
+$("stkBody").addEventListener("keydown",e=>{
+  const t=e.target; if(!t.classList||!t.classList.contains("qi")) return;
+  if(e.key==="Enter"){e.preventDefault();saveInline();}
+  else if(e.key==="Escape"){t.value="";t.dispatchEvent(new Event("input",{bubbles:true}));}
+});
+$("stkBody").addEventListener("focusout",e=>{if(e.target.classList&&e.target.classList.contains("qi"))setTimeout(()=>{const ae=document.activeElement;if(stockDirty&&!(ae&&ae.classList&&ae.classList.contains("qi")))renderStock();},0);});
+function clearInline(msg){const n=pendList().length;pend={};ibArm=false;updBar();if(n&&msg)toast(msg);}
+$("ibCancel").onclick=()=>{pend={};ibArm=false;updBar();renderStock();};
+$("ibSave").onclick=()=>saveInline();
+async function saveInline(){
+  const L=pendList(); if(!L.length||!isAdmin()) return;
+  const bad=[...document.querySelectorAll("#stkBody input.qi.bad")];
+  if(bad.length){toast("⚠ 수량은 0보다 큰 숫자로 적어 주세요.");bad[0].focus();return;}
+  const neg=L.some(([k,v])=>(inBase[k]||0)+(v.i||0)-(v.o||0)<-0.05);
+  if(neg&&!ibArm){ibArm=true;$("ibSave").textContent="재고보다 많아요 — 그래도 저장";$("ibSave").classList.add("sure");return;}
+  const d=stkCur(), recs=[];
+  L.forEach(([k,v])=>{const [rg,crop,vr,year]=k.split("|");
+    if(v.i) recs.push({date:d,center:rg,kind:"입고",crop,vr,year,qty:v.i,note:""});
+    if(v.o) recs.push({date:d,center:rg,kind:"출고",crop,vr,year,qty:v.o,note:""});});
+  const btn=$("ibSave"); btn.disabled=true; btn.textContent="저장하는 중…";
+  try{
+    const j=await callApi("add",{records:recs,newItems:[]});
+    justRows.clear(); (j.rows||[]).forEach((rw,i)=>justRows.add(recs[i].center+"|"+rw)); setTimeout(()=>justRows.clear(),20000);
+    pend={}; ibArm=false; updBar(); toast(`${recs.length}건 저장했어요.`);
+    if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+    logModeAt=0; setTimeout(()=>{refreshing=false;refreshStock();},500);
+  }catch(err){toast("⚠ "+(err.message||err));btn.textContent="저장";}
+  finally{btn.disabled=false;}
+}
 /* ---------- 로그인 (세방 직원 · 고객사) ----------
    계정 확인은 앱스크립트 서버가 해요. 관리자만 입력·수정·삭제와 설정을 볼 수 있어요. */
 const LS_AUTH="njBoard.auth";
