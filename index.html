@@ -264,8 +264,8 @@ details.veh summary{cursor:pointer;color:var(--sea2);font-size:12.5px;user-selec
 .dcols>i.after{opacity:.3}
 .dlab2{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin:2px 0 0}
 /* 입출고 입력 */
-.inhead{display:grid;grid-template-columns:auto 220px 220px;justify-content:start;gap:14px;align-items:end}
-.inhead #inWho,.inhead #inPin{font:inherit;font-size:14px;width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);color:var(--ink)}
+.inhead{display:grid;grid-template-columns:auto 220px;justify-content:start;gap:14px;align-items:end}
+.inhead #inWho{background:var(--panel)!important;font:inherit;font-size:14px;width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);color:var(--ink)}
 .inhead .f{margin:0}
 .inhead label,.insrv label{display:block;font-size:12.5px;color:var(--mute);margin-bottom:5px}
 .inwrap{overflow-x:auto;margin:16px 0 10px;border:1px solid var(--line);border-radius:10px}
@@ -301,6 +301,36 @@ details.veh summary{cursor:pointer;color:var(--sea2);font-size:12.5px;user-selec
 #inToast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--sea);color:#fff;padding:11px 20px;border-radius:999px;font-size:14px;font-weight:700;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}
 #inToast.on{display:block}
 @media (max-width:620px){.inhead{grid-template-columns:1fr}}
+/* 로그인 */
+#updInfo{display:none!important}
+#login{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:#1F3743;background:radial-gradient(1200px 600px at 20% 0%,#2b4a58 0%,#1F3743 55%,#16282f 100%)}
+#login[hidden]{display:none}
+.lg-card{width:min(420px,100%);background:var(--bg);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden}
+.lg-top{background:#1F3743;color:#fff;padding:22px 26px 18px;border-bottom:3px solid #43a9a0}
+.lg-top .ciw img{height:26px;width:auto;display:block}
+.lg-top h2{font-size:19px;margin-top:12px;line-height:1.35}
+.lg-top h2 small{display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:2px}
+.lg-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.lg-tabs button{font:inherit;font-size:15px;border:0;background:var(--panel);color:var(--mute);padding:13px 8px;cursor:pointer;border-bottom:3px solid transparent}
+.lg-tabs button.on{background:var(--bg);color:var(--ink);font-weight:700;border-bottom-color:#43a9a0}
+.lg-body{padding:22px 26px 24px}
+.lg-body label{display:block;font-size:13px;color:var(--mute);margin:0 0 6px}
+.lg-body input[type=text],.lg-body input[type=password]{font:inherit;font-size:16px;width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink);margin-bottom:14px}
+.lg-body input:focus{outline:2px solid #43a9a0;outline-offset:0;border-color:#43a9a0}
+.lg-keep{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:2px 0 16px;cursor:pointer;user-select:none}
+.lg-keep input{width:18px;height:18px;accent-color:#1F3743}
+#lgBtn{font:inherit;font-size:16px;font-weight:700;width:100%;min-height:48px;border:0;border-radius:10px;background:#1F3743;color:#fff;cursor:pointer}
+#lgBtn:hover{background:#2b4a58}
+#lgBtn:disabled{opacity:.6;cursor:wait}
+#lgMsg{min-height:20px;font-size:13.5px;color:var(--bad);margin-top:12px;text-align:center}
+.lg-foot{font-size:12px;color:var(--mute);text-align:center;padding:0 26px 18px}
+.me{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 6px 4px 12px;min-height:40px}
+.me b{font-weight:700}
+.me em{font-style:normal;font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.14)}
+.me em.adm{background:#43a9a0;color:#fff}
+.me button{font:inherit;font-size:12.5px;border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:5px 10px;cursor:pointer}
+.me button:hover{background:rgba(255,255,255,.24)}
+body.viewer #btnSettings,body.viewer .gear,body.viewer #btnIn,body.viewer .recs td.ed,body.viewer .recs th.edh,body.viewer #inSrvBtn{display:none!important}
 .recs{margin-top:14px}
 .recs table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .recs th{font-size:12.5px;color:var(--mute);font-weight:500;text-align:left;padding:7px 12px;border-bottom:2px solid var(--ink);white-space:nowrap}
@@ -385,6 +415,21 @@ details.veh summary{cursor:pointer;color:var(--sea2);font-size:12.5px;user-selec
 </style>
 </head>
 <body>
+<div id="login" role="dialog" aria-modal="true" aria-labelledby="lgT">
+  <form class="lg-card" id="lgForm" autocomplete="on">
+    <div class="lg-top"><span class="ciw"><img src="data:image/png;base64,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" alt="세방" width="142" height="32"></span><h2 id="lgT">한국농업기술진흥원<small>종자사업 3자물류 Monitoring</small></h2></div>
+    <div class="lg-tabs" role="tablist"><button type="button" class="on" data-k="sebang" role="tab">세방 직원</button><button type="button" data-k="client" role="tab">고객사</button></div>
+    <div class="lg-body">
+      <div id="lgNameRow" hidden><label for="lgName">성명</label><input type="text" id="lgName" autocomplete="name" placeholder="예: 홍길동"></div>
+      <label for="lgId" id="lgIdLbl">사번</label><input type="text" id="lgId" inputmode="numeric" autocomplete="username" placeholder="사번 8자리">
+      <label for="lgPw">비밀번호</label><input type="password" id="lgPw" autocomplete="current-password">
+      <label class="lg-keep"><input type="checkbox" id="lgKeep" checked> 로그인 유지 (30일)</label>
+      <button type="submit" id="lgBtn">로그인</button>
+      <div id="lgMsg" aria-live="polite"></div>
+    </div>
+    <div class="lg-foot">계정 문의: 세방 전북지사</div>
+  </form>
+</div>
 <header class="band top">
   <div class="wrap">
     <div class="bar">
@@ -394,6 +439,7 @@ details.veh summary{cursor:pointer;color:var(--sea2);font-size:12.5px;user-selec
       <div class="seg">
         <span class="live" id="live"><i></i>실시간</span>
         <span class="upd" id="updInfo"></span>
+        <span class="me" id="meBox" hidden><b id="meName"></b><em id="meRole"></em><button type="button" id="btnLogout">로그아웃</button></span>
         <button class="pill" id="btnRefresh" title="지금 바로 시트를 다시 읽어요">↻ 새로고침</button>
         <button class="pill hide-tv" id="btnSettings">⚙ 설정</button>
         <button class="pill hide-tv" id="btnTheme" title="밝게 · 어둡게 · 시스템 설정 따라가기">◐ <span id="themeLbl">자동</span></button>
@@ -500,8 +546,8 @@ details.veh summary{cursor:pointer;color:var(--sea2);font-size:12.5px;user-selec
     <div class="mb">
       <div class="inhead">
         <div class="f"><label for="inDate">날짜</label><span class="dpk"><input type="text" id="inDate" autocomplete="off"><button type="button" class="dpk-btn" aria-label="달력 열기">📅</button><span class="dpk-pop" hidden></span></span></div>
-        <div class="f"><label for="inWho">입력자</label><input type="text" id="inWho" maxlength="20" placeholder="이름" autocomplete="name"></div>
-        <div class="f"><label for="inPin">입력 비밀번호</label><input type="password" id="inPin" autocomplete="off" placeholder="담당자 비밀번호"></div>
+        <div class="f"><label for="inWho">입력자</label><input type="text" id="inWho" readonly tabindex="-1"></div>
+        
       </div>
       <div class="inwrap"><table class="inrows"><thead><tr><th style="width:92px">센터</th><th style="width:150px">구분</th><th>작물</th><th>품종</th><th style="width:150px">생산년도</th><th style="width:130px">수량(kg)</th><th>비고</th><th style="text-align:right">지금 재고</th><th style="width:36px"></th></tr></thead><tbody id="inBody"></tbody></table></div>
       <button class="btn" id="inAdd">＋ 줄 추가</button>
@@ -986,6 +1032,7 @@ function renderList(all,day){
 
 /* ---------- 새로고침 ---------- */
 async function refreshAll(){
+  if(!ME) return;
   if(page==="stock") return refreshStock();
   if(refreshing||demo)return; refreshing=true;
   $("updInfo").textContent="불러오는 중…";
@@ -1125,6 +1172,7 @@ function sheetStatus(region){
 }
 let sheetRegion="호남";
 function openSheet(region){
+  if(!isAdmin()) return;
   sheetRegion=region==="영남"?"영남":"호남";
   const ct=CENTERS.find(x=>x.region===sheetRegion);
   $("mSheetT").textContent="⚙ "+ct.name+" 구글시트 설정";
@@ -1168,7 +1216,7 @@ $("gSave").onclick=()=>{
   if(demo)demo=false;
   results={};stockRes={};render();renderStock();countdown=0;refreshAll();
 };
-$("btnSettings").onclick=openSet;
+$("btnSettings").onclick=()=>{if(isAdmin())openSet();};
 $("sX").onclick=closeSet;$("sCancel").onclick=closeSet;
 $("mSet").onclick=e=>{if(e.target.id==="mSet")closeSet();};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSet();});
@@ -1392,7 +1440,7 @@ function prepStock(r,cd){ // 고른 날까지(그날 포함) 출고를 빼요
 }
 const ssum=(a,f)=>a.reduce((s,l)=>s+f(l),0);
 function renderStock(){
-  $("btnIn").hidden=logMode!==true;
+  $("btnIn").hidden=logMode!==true||!isAdmin();
   const cd=stkCur(), all=stkView==="all";
   setPickVal("stkPick",cd); $("stkDToday").hidden=!stkDay;
   document.querySelectorAll("#stkSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===stkView));
@@ -1499,7 +1547,7 @@ function renderStock(){
     shownRecs=dr;
     const KC={입고:"in",출고:"out",조정:"adj"};
     x+=`<section class="card recs"><h3><span>${dTxt} 입출고 기록</span><span class="tag">${dr.length?dr.length+"건 · 시트 「"+LOG_TABS.log+"」":"시트 「"+LOG_TABS.log+"」"}</span></h3>`+
-      (dr.length?`<div class="tbl-wrap"><table><thead><tr>${all?"<th>센터</th>":""}<th>구분</th><th>작물 · 품종 · 생산년도</th><th style="text-align:right">수량(kg)</th><th>비고</th><th>입력자</th><th>행</th><th></th></tr></thead><tbody>`+
+      (dr.length?`<div class="tbl-wrap"><table><thead><tr>${all?"<th>센터</th>":""}<th>구분</th><th>작물 · 품종 · 생산년도</th><th style="text-align:right">수량(kg)</th><th>비고</th><th>입력자</th><th>행</th><th class="edh"></th></tr></thead><tbody>`+
         dr.map((o,i)=>`<tr${justRows.has(o.ct+"|"+o.row)?' class="just"':""}>${all?`<td>${o.ct}</td>`:""}<td><span class="kd ${KC[o.kind]}">${o.kind}</span></td><td>${esc(o.crop)} · ${esc(o.vr)} · ${esc(o.year)}</td><td class="n">${o.kind==="출고"?"−":o.kind==="조정"?(o.qty<0?"−":"+"):"+"}${fmtKg(Math.abs(o.qty))}</td><td class="m">${esc(o.note)}</td><td class="m">${esc(o.who)}</td><td class="m">${o.row}</td><td class="ed"><button data-ed="${i}" title="이 기록 고치기">✏ 고치기</button><button data-del="${i}" title="이 기록 지우기">🗑 지우기</button></td></tr>`).join("")+`</tbody></table></div>`
       :`<div class="stk-empty">이 날 입출고 기록이 없어요.</div>`)+`</section>`;
   }
@@ -1561,13 +1609,13 @@ function openIn(rec){
   $("mInT").textContent=rec?`✏ 기록 고치기 · ${rec.ct}센터 ${rec.row}행`:"＋ 입출고 입력";
   $("inAdd").hidden=!!rec;
   setPickVal("inDate",rec?rec.date:stkCur());
-  $("inWho").value=inCfg.who||""; $("inPin").value=inCfg.pin||""; $("inApi").value=apiUrl();
+  $("inWho").value=ME?ME.name:""; $("inApi").value=apiUrl();
   $("inSrv").hidden=!!apiUrl();
   $("inSave").textContent=rec?"고친 내용 저장":"저장"; $("inSave").disabled=false;
   $("inMsg").innerHTML=apiUrl()?"":`<span class="w">입력 서버 주소가 아직 없어요. 아래 칸에 앱스크립트 웹 앱 주소를 넣어 주세요.</span>`;
   renderIn();
   $("mIn").classList.add("on");
-  setTimeout(()=>{const f=!$("inWho").value?$("inWho"):!$("inPin").value?$("inPin"):$("inBody").querySelector("select[data-f=crop]");if(f)f.focus();},30);
+  setTimeout(()=>{const f=$("inBody").querySelector("select[data-f=crop]");if(f)f.focus();},30);
 }
 function closeIn(){$("mIn").classList.remove("on");}
 function optHtml(list,sel,ph){return `<option value="">${ph}</option>`+list.map(v=>`<option value="${esc(v)}"${v===sel?" selected":""}>${esc(v)}</option>`).join("");}
@@ -1630,10 +1678,10 @@ function toast(t){const el=$("inToast");el.textContent=t;el.classList.add("on");
 async function callApi(action,body){
   const url=apiUrl(); if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) throw new Error("입력 서버 주소가 올바르지 않아요. ⚙ 입력 서버에서 앱스크립트 웹 앱 주소를 넣어 주세요.");
   let res;
-  try{res=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action,pin:inCfg.pin||"",who:inCfg.who||""},body))});}
+  try{res=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action,token:ME&&ME.token||""},body))});}
   catch(e){throw new Error("입력 서버에 연결하지 못했어요. 인터넷 연결이나 서버 주소를 확인해 주세요.");}
   let j; try{j=await res.json();}catch(e){throw new Error("입력 서버의 답을 읽지 못했어요. 웹 앱 배포의 액세스가 「모든 사용자」인지 확인해 주세요.");}
-  if(!j.ok){const er=new Error(j.error||"저장하지 못했어요.");er.badPin=!!j.badPin;throw er;}
+  if(!j.ok){const er=new Error(j.error||"저장하지 못했어요.");if(j.relogin&&action!=="login"){closeIn();logout("로그인이 끝났어요. 다시 로그인해 주세요.");}throw er;}
   return j;
 }
 function afterSave(date,msg,rows){
@@ -1645,12 +1693,11 @@ function afterSave(date,msg,rows){
 $("inSave").onclick=async()=>{
   if(inBusy) return;
   const msg=$("inMsg"), d=pickCur.inDate||stkCur();
-  inCfg.who=$("inWho").value.trim(); inCfg.pin=$("inPin").value; const api=$("inApi").value.trim(); if(api) inCfg.api=api;
+  const api=$("inApi").value.trim(); if(api) inCfg.api=api;
   saveInCfg();
   const errs=[], warns=[];
   if(!apiUrl()){errs.push("입력 서버 주소를 넣어 주세요.");$("inSrv").hidden=false;}
-  if(!inCfg.who) errs.push("입력자 이름을 적어 주세요.");
-  if(!inCfg.pin) errs.push("입력 비밀번호를 넣어 주세요.");
+  if(!isAdmin()) errs.push("입력·수정은 관리자만 할 수 있어요.");
   $("inBody").querySelectorAll(".bad").forEach(el=>el.classList.remove("bad"));
   const bad=(i,f)=>{const el=$("inBody").querySelector(`[data-i="${i}"][data-f="${f}"]`);if(el)el.classList.add("bad");};
   const recs=[], newItems=[];
@@ -1689,14 +1736,13 @@ $("inSave").onclick=async()=>{
     }
   }catch(e){
     msg.innerHTML=`<div class="e">⚠ ${esc(e.message||String(e))}</div>`;
-    if(e.badPin){$("inPin").value="";inCfg.pin="";saveInCfg();$("inPin").focus();}
     $("inSave").textContent=inEdit?"고친 내용 저장":"저장";
   }finally{inBusy=false;$("inSave").disabled=false;}
 };
 let delArm=null;
 async function delRec(btn,o){
   if(!o) return;
-  if(!apiUrl()||!inCfg.pin||!inCfg.who){openIn(o);$("inMsg").innerHTML=`<div class="w">지우려면 입력자·비밀번호·서버 주소를 먼저 넣어 주세요. 넣고 이 창을 닫은 뒤 다시 「지우기」를 눌러 주세요.</div>`;return;}
+  if(!isAdmin()) return;
   if(delArm!==btn){if(delArm){delArm.classList.remove("sure");delArm.textContent="🗑 지우기";}
     delArm=btn;btn.classList.add("sure");btn.textContent="정말 지울까요?";setTimeout(()=>{if(delArm===btn){btn.classList.remove("sure");btn.textContent="🗑 지우기";delArm=null;}},4000);return;}
   delArm=null; btn.disabled=true; btn.textContent="지우는 중…";
@@ -1704,6 +1750,48 @@ async function delRec(btn,o){
   catch(e){toast("⚠ "+(e.message||e));btn.disabled=false;btn.textContent="🗑 지우기";}
 }
 $("btnIn").onclick=()=>openIn();
+/* ---------- 로그인 (세방 직원 · 고객사) ----------
+   계정 확인은 앱스크립트 서버가 해요. 관리자만 입력·수정·삭제와 설정을 볼 수 있어요. */
+const LS_AUTH="njBoard.auth";
+let ME=(()=>{try{const a=JSON.parse(localStorage.getItem(LS_AUTH)||"null");return a&&a.token&&a.exp>Date.now()?a:null;}catch(e){return null;}})();
+let lgKind="sebang";
+function isAdmin(){return !!(ME&&ME.role==="admin");}
+function applyMe(){
+  document.body.classList.toggle("viewer",!isAdmin());
+  $("login").hidden=!!ME; $("meBox").hidden=!ME;
+  if(ME){$("meName").textContent=ME.name+(ME.kind==="client"?" · "+ME.company:"");$("meRole").textContent=isAdmin()?"관리자":"보기 전용";$("meRole").className=isAdmin()?"adm":"";}
+  if(!isAdmin()){closeSet();}
+}
+function setLgKind(k){
+  lgKind=k; document.querySelectorAll(".lg-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+  $("lgNameRow").hidden=k!=="client"; $("lgIdLbl").textContent=k==="client"?"아이디":"사번";
+  $("lgId").placeholder=k==="client"?"아이디":"사번 8자리"; $("lgId").inputMode=k==="client"?"text":"numeric";
+  $("lgMsg").textContent="";
+  setTimeout(()=>(k==="client"?$("lgName"):$("lgId")).focus(),20);
+}
+document.querySelector(".lg-tabs").onclick=e=>{const b=e.target.closest("button[data-k]");if(b)setLgKind(b.dataset.k);};
+$("lgForm").onsubmit=async e=>{
+  e.preventDefault();
+  const id=$("lgId").value.trim(), pw=$("lgPw").value, name=$("lgName").value.trim(), msg=$("lgMsg");
+  if(lgKind==="client"&&!name){msg.textContent="성명을 적어 주세요.";$("lgName").focus();return;}
+  if(!id){msg.textContent=(lgKind==="client"?"아이디":"사번")+"를 적어 주세요.";$("lgId").focus();return;}
+  if(!pw){msg.textContent="비밀번호를 적어 주세요.";$("lgPw").focus();return;}
+  $("lgBtn").disabled=true; $("lgBtn").textContent="확인하는 중…"; msg.textContent="";
+  try{
+    const j=await callApi("login",{kind:lgKind,id,pw,name,keep:$("lgKeep").checked});
+    ME={token:j.token,name:j.name,role:j.role,company:j.company,kind:j.kind,exp:j.exp};
+    try{if($("lgKeep").checked)localStorage.setItem(LS_AUTH,JSON.stringify(ME));else localStorage.removeItem(LS_AUTH);}catch(e2){}
+    $("lgPw").value=""; applyMe(); render(); countdown=0; refreshing=false; refreshAll();
+  }catch(err){msg.textContent=err.message||String(err);$("lgPw").select();}
+  finally{$("lgBtn").disabled=false;$("lgBtn").textContent="로그인";}
+};
+function logout(text){
+  ME=null; try{localStorage.removeItem(LS_AUTH);}catch(e){}
+  applyMe(); $("lgMsg").textContent=text||""; setLgKind(lgKind);
+}
+$("btnLogout").onclick=()=>logout();
+setInterval(()=>{if(ME&&ME.exp<Date.now())logout("로그인 시간이 끝났어요. 다시 로그인해 주세요.");},60000);
+applyMe(); if(!ME) setLgKind("sebang");
 $("stkDPrev").onclick=()=>setStkDay(addDays(stkCur(),-1));
 $("stkDNext").onclick=()=>setStkDay(addDays(stkCur(),1));
 $("stkDToday").onclick=()=>setStkDay(null);
