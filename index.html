@@ -426,6 +426,7 @@ body.viewer #btnUsers,body.viewer #btnSettings,body.viewer .gear,body.viewer #bt
 .stbl td:first-child{white-space:normal}
 .stbl th small{display:block;font-size:10.5px;margin:0}
 .stbl small{color:var(--mute);font-weight:400;font-size:12px;margin-left:6px}
+.stbl tr[hidden]{display:none}
 .stbl tr.cr,.stbl tr.vr{cursor:pointer}
 .stbl tr.cr:hover td,.stbl tr.vr:hover td{background:var(--panel)}
 .stbl tr.cr td{font-size:15.5px}
@@ -1651,13 +1652,13 @@ function renderStock(){
   const body=crops.length?crops.map(c=>{
     const ck=c.name, open=q||openCK.has(ck);
     let h=`<tr class="cr${open?" open":""}" data-ck="${esc(ck)}"><td><b>${esc(c.name)}</b><small>${c.vars.length}품종</small></td>${cells(c.lots)}</tr>`;
-    if(open) c.vars.forEach(v=>{
+    c.vars.forEach(v=>{   // 접힌 줄도 미리 그려 두고 숨겨요 (누를 때 표를 다시 그리지 않아서 화면이 튀지 않아요)
       const vk=ck+"|"+v.name, vo=q||openVK.has(vk);
-      h+=`<tr class="vr${vo?" open":""}" data-vk="${esc(vk)}"><td><b>${esc(v.name)}</b><small>${yearGroups(v.lots).length}개 년도</small></td>${cells(v.lots)}</tr>`;
+      h+=`<tr class="vr${vo?" open":""}" data-vk="${esc(vk)}" data-pk="${esc(ck)}"${open?"":" hidden"}><td><b>${esc(v.name)}</b><small>${yearGroups(v.lots).length}개 년도</small></td>${cells(v.lots)}</tr>`;
       // 같은 생산년도는 한 줄로 (두 센터 합계일 때는 호남·영남 칸으로 나눠 보여요)
-      if(vo) yearGroups(v.lots).forEach(g=>{const notes=[...new Set(g.lots.map(l=>l.note).filter(Boolean))].join(", ");
+      yearGroups(v.lots).forEach(g=>{const notes=[...new Set(g.lots.map(l=>l.note).filter(Boolean))].join(", ");
         const ik=canInline&&!g.lots.some(l=>l.orphan)?inKey(stkView,g.lots[0].crop,g.lots[0].vr,g.lots[0].year):"";
-        h+=`<tr class="lr"><td>${esc(g.label)}${notes?`<em>${esc(notes)}</em>`:""}</td>${ik?cellsIn(g.lots,ik):cells(g.lots)}</tr>`;});
+        h+=`<tr class="lr" data-pv="${esc(vk)}"${open&&vo?"":" hidden"}><td>${esc(g.label)}${notes?`<em>${esc(notes)}</em>`:""}</td>${ik?cellsIn(g.lots,ik):cells(g.lots)}</tr>`;});
     });
     return h;}).join(""):`<tr><td colspan="5" class="stk-empty">${q?"조건에 맞는 재고가 없어요.":"보여 줄 재고가 없어요."}</td></tr>`;
   const fl=[].concat(...crops.map(c=>c.lots));
@@ -1690,8 +1691,20 @@ function stkClick(e){
     const row=[...document.querySelectorAll("#stkBody tr.vr")].find(t=>t.dataset.vk===vk);
     if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("flash");}
     return;}
-  const cr=e.target.closest("tr.cr"); if(cr){const k=cr.dataset.ck;if(openCK.has(k))openCK.delete(k);else openCK.add(k);keepRow("cr","ck",k,cr);return;}
-  const vr=e.target.closest("tr.vr"); if(vr){const k=vr.dataset.vk;if(openVK.has(k))openVK.delete(k);else openVK.add(k);keepRow("vr","vk",k,vr);}
+  const cr=e.target.closest("tr.cr"); if(cr){const k=cr.dataset.ck;if(openCK.has(k))openCK.delete(k);else openCK.add(k);toggleRows(cr);return;}
+  const vr=e.target.closest("tr.vr"); if(vr){const k=vr.dataset.vk;if(openVK.has(k))openVK.delete(k);else openVK.add(k);toggleRows(vr);}
+}
+/* 펼치기·접기는 표를 다시 그리지 않고 줄만 보이고 숨겨요 */
+function toggleRows(row){
+  const tb=row.parentNode;
+  if(row.classList.contains("cr")){
+    const ck=row.dataset.ck, open=openCK.has(ck); row.classList.toggle("open",open);
+    tb.querySelectorAll("tr.vr").forEach(v=>{if(v.dataset.pk!==ck)return;v.hidden=!open;
+      const vo=openVK.has(v.dataset.vk);tb.querySelectorAll("tr.lr").forEach(l=>{if(l.dataset.pv===v.dataset.vk)l.hidden=!(open&&vo);});});
+  }else{
+    const vk=row.dataset.vk, vo=openVK.has(vk); row.classList.toggle("open",vo);
+    tb.querySelectorAll("tr.lr").forEach(l=>{if(l.dataset.pv===vk)l.hidden=!vo;});
+  }
 }
 /* 펼치거나 접은 줄이 화면에서 같은 자리에 머물도록, 다시 그린 뒤 그만큼 스크롤을 맞춰요 */
 function keepRow(cls,attr,key,el){
