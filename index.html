@@ -550,6 +550,7 @@ body.viewer #btnUsers,body.viewer #btnSettings,body.viewer .gear,body.viewer #bt
         <div class="segb" id="stkSeg"><button data-v="all" class="on">두 센터 합계</button><button data-v="호남">호남센터</button><button data-v="영남">영남센터</button></div>
         <span class="sp"></span>
         <input type="search" id="stkQ" placeholder="작물 · 품종 · 생산년도 검색" style="min-width:220px">
+        <button class="btn" id="btnXls" title="지금 보는 날짜·센터의 재고를 엑셀 파일로 받아요">⬇ 엑셀 다운로드</button>
         <button class="btn fill" id="btnIn" hidden>＋ 입출고 입력</button>
       </div>
       <div id="stkNotice"></div>
@@ -1543,6 +1544,7 @@ function prepStock(r,cd){ // 고른 날까지(그날 포함) 출고를 빼요
     l.remAt=l.prev+l.uptoIn+l.uptoAdj-l.upto;});
 }
 const ssum=(a,f)=>a.reduce((s,l)=>s+f(l),0);
+let stockExp=null;   // 엑셀 다운로드에 쓰는 지금 화면 자료
 let pend={}, inBase={}, stockDirty=false, ibArm=false;   // 표에 바로 적은 입출고 (저장 전)
 function inKey(rg,crop,vr,year){return [rg,crop,vr,year].join("|");}
 function renderStock(){
@@ -1555,6 +1557,7 @@ function renderStock(){
   const okR=[], probs=[];
   CENTERS.filter(c=>all||c.region===stkView).forEach(ct=>{const r=stockRes[ct.region];
     if(r&&r.ok){prepStock(r,cd);r.lots.forEach(l=>l.rg=ct.region);okR.push([ct,r]);}else probs.push([ct,r]);});
+  stockExp={cd,all,okR};
   // 안내
   let nt="";
   const st=okR.filter(([,r])=>r.staleErr);
@@ -1870,6 +1873,54 @@ async function delRec(btn,o){
   catch(e){toast("⚠ "+(e.message||e));btn.disabled=false;btn.textContent="🗑 지우기";}
 }
 $("btnIn").onclick=()=>openIn();
+/* ---------- 재고현황 엑셀 다운로드 ---------- */
+let xlsxLib=null;
+function loadXlsx(){
+  if(window.XLSX) return Promise.resolve(window.XLSX);
+  if(xlsxLib) return xlsxLib;
+  return xlsxLib=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    sc.onload=()=>window.XLSX?res(window.XLSX):rej(new Error("엑셀 도구를 불러오지 못했어요."));sc.onerror=()=>{xlsxLib=null;rej(new Error("엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."));};document.head.appendChild(sc);});
+}
+$("btnXls").onclick=async()=>{
+  const ex=stockExp; if(!ex||!ex.okR.length){toast("재고 자료를 아직 못 읽었어요. 잠시 뒤 다시 눌러 주세요.");return;}
+  const btn=$("btnXls"); btn.disabled=true; btn.textContent="만드는 중…";
+  try{
+    const X=await loadXlsx(), cd=ex.cd, md2=md(cd), r2=v=>Math.round(v*100)/100;
+    const who=ME?ME.name:"", now=new Date(), stamp=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+    const ctrs=ex.okR.map(([ct])=>ct.name).join(" · ");
+    // ① 재고현황 (생산년도별)
+    const head=["센터","작물","품종","생산년도","전일 재고(kg)",`${md2} 입고(kg)`,`${md2} 출고(kg)`,`${md2} 조정(kg)`,"현 재고(kg)","비고"];
+    const aoa=[[`한국농업기술진흥원 종자사업 재고현황 — ${cd} 기준`],[`센터: ${ctrs}   ·   받은 때: ${stamp}${who?"   ·   "+who:""}`],[],head];
+    let T=[0,0,0,0,0]; const rows=[];
+    ex.okR.forEach(([ct,r])=>r.lots.forEach(l=>{
+      const m=l.remAt||0, di=l.dayIn||0, d=l.day||0, da=l.dayAdj||0, prev=m-di-da+d;
+      rows.push([ct.name,l.crop,l.vr,l.year||"년도 미상",r2(prev),r2(di),r2(d),r2(da),r2(m),l.orphan?"⚠ 품목목록에 없음":""]);
+    }));
+    const co=n=>CENTERS.findIndex(c=>c.name===n);
+    rows.sort((a,b)=>co(a[0])-co(b[0])||a[1].localeCompare(b[1],"ko")||a[2].localeCompare(b[2],"ko")||String(a[3]).localeCompare(String(b[3]),"ko"));
+    rows.forEach(rw=>{for(let i=0;i<5;i++)T[i]+=rw[4+i];aoa.push(rw);});
+    aoa.push(["합계","","","",...T.map(r2),""]);
+    const ws=X.utils.aoa_to_sheet(aoa);
+    ws["!cols"]=[8,14,16,11,14,13,13,12,14,22].map(w=>({wch:w}));
+    ws["!merges"]=[{s:{r:0,c:0},e:{r:0,c:9}},{s:{r:1,c:0},e:{r:1,c:9}}];
+    ws["!autofilter"]={ref:X.utils.encode_range({s:{r:3,c:0},e:{r:3+rows.length,c:9}})};
+    for(let R0=4;R0<aoa.length;R0++)for(let C=4;C<=8;C++){const a=X.utils.encode_cell({r:R0,c:C});if(ws[a])ws[a].z="#,##0.##";}
+    // ② 그날 입출고 기록
+    const recs=[].concat(...ex.okR.map(([ct,r])=>(r.recs||[]).filter(o=>o.date===cd).map(o=>[ct.name,o.date,o.kind,o.crop,o.vr,o.year,r2(o.qty),o.note||"",o.who||""])));
+    const aoa2=[[`${cd} 입출고 기록`],[],["센터","날짜","구분","작물","품종","생산년도","수량(kg)","비고","입력자"],...recs];
+    if(!recs.length) aoa2.push(["이 날짜에는 입출고 기록이 없어요."]);
+    const ws2=X.utils.aoa_to_sheet(aoa2);
+    ws2["!cols"]=[8,12,8,14,16,11,12,24,10].map(w=>({wch:w}));
+    for(let R0=3;R0<aoa2.length;R0++){const a=X.utils.encode_cell({r:R0,c:6});if(ws2[a]&&typeof ws2[a].v==="number")ws2[a].z="#,##0.##";}
+    const wb=X.utils.book_new();
+    X.utils.book_append_sheet(wb,ws,"재고현황");
+    X.utils.book_append_sheet(wb,ws2,"입출고기록");
+    const tag=ex.all?"전체":ex.okR[0][0].name;
+    X.writeFile(wb,`재고현황_${tag}_${cd}.xlsx`);
+    toast("엑셀 파일을 받았어요.");
+  }catch(e){toast("⚠ "+(e.message||e));}
+  finally{btn.disabled=false;btn.textContent="⬇ 엑셀 다운로드";}
+};
 /* ---------- 표에 바로 입력 (관리자) ---------- */
 function pendList(){return Object.entries(pend).filter(([,v])=>v.i||v.o);}
 function updBar(){
