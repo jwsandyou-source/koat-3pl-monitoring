@@ -1674,7 +1674,11 @@ function renderStock(){
       :`<div class="stk-empty">이 날 입출고 기록이 없어요.</div>`)+`</section>`;
   }
   x+=`<div class="smeta">`+okR.map(([ct,r])=>`<span>${ct.name} · 탭 ${esc(r.tab)} · ${r.updated.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}<button class="gear" data-cfg="${ct.region}" title="${ct.name} 구글시트 설정" aria-label="${ct.name} 구글시트 설정">⚙</button></span>`).join("")+`</div>`;
+  // 다시 그려도 보던 자리(표 안 스크롤·화면 스크롤)를 그대로 지켜요
+  const ow=document.querySelector("#stkBody .stbl-wrap"), owTop=ow?ow.scrollTop:0, owLeft=ow?ow.scrollLeft:0, wy=window.scrollY;
   $("stkBody").innerHTML=x;
+  const nw=document.querySelector("#stkBody .stbl-wrap"); if(nw){nw.scrollTop=owTop;nw.scrollLeft=owLeft;}
+  if(Math.abs(window.scrollY-wy)>1) window.scrollTo(0,wy);
 }
 function stkClick(e){
   const ed=e.target.closest("[data-ed]"); if(ed){const o=shownRecs[+ed.dataset.ed]; if(o) openIn(o); return;}
@@ -1686,8 +1690,18 @@ function stkClick(e){
     const row=[...document.querySelectorAll("#stkBody tr.vr")].find(t=>t.dataset.vk===vk);
     if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("flash");}
     return;}
-  const cr=e.target.closest("tr.cr"); if(cr){const k=cr.dataset.ck;if(openCK.has(k))openCK.delete(k);else openCK.add(k);renderStock();return;}
-  const vr=e.target.closest("tr.vr"); if(vr){const k=vr.dataset.vk;if(openVK.has(k))openVK.delete(k);else openVK.add(k);renderStock();}
+  const cr=e.target.closest("tr.cr"); if(cr){const k=cr.dataset.ck;if(openCK.has(k))openCK.delete(k);else openCK.add(k);keepRow("cr","ck",k,cr);return;}
+  const vr=e.target.closest("tr.vr"); if(vr){const k=vr.dataset.vk;if(openVK.has(k))openVK.delete(k);else openVK.add(k);keepRow("vr","vk",k,vr);}
+}
+/* 펼치거나 접은 줄이 화면에서 같은 자리에 머물도록, 다시 그린 뒤 그만큼 스크롤을 맞춰요 */
+function keepRow(cls,attr,key,el){
+  const top=el.getBoundingClientRect().top;
+  renderStock();
+  const row=[...document.querySelectorAll("#stkBody tr."+cls)].find(t=>t.dataset[attr]===key); if(!row) return;
+  const d=row.getBoundingClientRect().top-top; if(Math.abs(d)<1) return;
+  const w=document.querySelector("#stkBody .stbl-wrap");
+  if(w&&w.scrollHeight>w.clientHeight+1){const before=w.scrollTop;w.scrollTop+=d;const left=d-(w.scrollTop-before);if(Math.abs(left)>1)window.scrollBy(0,left);}
+  else window.scrollBy(0,d);
 }
 $("stkBody").onclick=stkClick;
 $("stkNotice").onclick=stkClick;
